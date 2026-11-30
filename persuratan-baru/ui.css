@@ -78,3 +78,13 @@ ui-riak > ui-g { position: absolute; display: block; border-radius: 50%; backgro
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* =====================================================================
+   SIDEBAR TANPA ANIMASI: buka/tutup langsung (tidak patah-patah).
+   Ditaruh paling akhir supaya menang atas aturan transisi lain.
+   ===================================================================== */
+.sidebar, .sidebar *, .sidebar-toggle, .sidebar-toggle *, .sidebar-backdrop {
+    transition: none !important;
+    animation: none !important;
+}
+.sidebar .nav-item.active::before { animation: none !important; }
