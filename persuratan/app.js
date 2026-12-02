@@ -17,7 +17,9 @@
     // Sembunyikan menu tanpa izin, tambah menu Kelola Akun untuk akun utama, dan alihkan bila halaman ini tidak diizinkan.
     function terapkanIzin(u) {
         if (!u) return;
-        const izin = u.izin || [];
+        // Sesi lama (tanpa data izin) tidak valid lagi: hapus agar tidak berputar antara index dan dashboard.
+        if (!Array.isArray(u.izin)) { try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {} window.location.replace('index.html'); return; }
+        const izin = u.izin;
         document.querySelectorAll('.nav-menu .nav-item').forEach((a) => {
             const m = MENU_HALAMAN[a.getAttribute('href')];
             if (m && !izin.includes(m)) a.style.display = 'none';
@@ -34,14 +36,15 @@
         const m = MENU_HALAMAN[hal];
         if ((m && !izin.includes(m)) || (hal === 'akun.html' && u.peran !== 'utama')) {
             const pertama = Object.keys(MENU_HALAMAN).find((h) => izin.includes(MENU_HALAMAN[h]));
-            window.location.replace(pertama || 'index.html');
+            if (!pertama) { try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {} }
+            if (pertama !== hal) window.location.replace(pertama || 'index.html');
         }
     }
     if (user && $('currentUserLabel')) $('currentUserLabel').textContent = user.name || user.email;
     terapkanIzin(user);
     // Pastikan sesi di server masih berlaku dan izinnya terbaru.
     fetch('api/auth.php?aksi=me', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).then((d) => {
-        if (!d || !d.akun) { try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {} window.location.replace('index.html'); return; }
+        if (!d || !d.akun) { try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {} if (!location.pathname.endsWith('index.html')) window.location.replace('index.html'); return; }
         user = { id: d.akun.id, email: d.akun.email, name: d.akun.nama, peran: d.akun.peran, izin: d.akun.izin, unit_kode: d.akun.unit_kode };
         try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(user)); } catch (e) {}
         if ($('currentUserLabel')) $('currentUserLabel').textContent = user.name || user.email;

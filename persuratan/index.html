@@ -633,9 +633,18 @@
 
     // Jika sesi demo masih aktif, langsung buka dashboard.
     try {
-      if (sessionStorage.getItem(SESSION_KEY)) {
-        window.location.replace('dashboard.html');
-        return;
+      // Hanya lanjut ke dashboard bila sesi di server benar-benar masih aktif (hindari bolak-balik / kelap-kelip).
+      var sesiLokal = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
+      if (sesiLokal && Array.isArray(sesiLokal.izin) && sesiLokal.izin.length) {
+        fetch('api/auth.php?aksi=me', { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (d && d.akun) window.location.replace('dashboard.html');
+            else sessionStorage.removeItem(SESSION_KEY);
+          })
+          .catch(function () { sessionStorage.removeItem(SESSION_KEY); });
+      } else if (sesiLokal) {
+        sessionStorage.removeItem(SESSION_KEY);
       }
     } catch (error) {
       showMessage('Penyimpanan sesi browser tidak tersedia. Coba buka proyek lewat server lokal.', 'error');
