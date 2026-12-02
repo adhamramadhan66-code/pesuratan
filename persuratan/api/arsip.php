@@ -43,6 +43,8 @@ function ambil_surat(PDO $pdo, int $id): ?array
 
 try {
     $pdo = db();
+    // Berkas surat (pratinjau) boleh dibuka akun mana pun yang login; daftar & ubah arsip butuh izin Pengarsipan atau Surat Keluar.
+    $akunIni = (($_GET['aksi'] ?? '') === 'file') ? izin_wajib($pdo) : izin_wajib($pdo, 'pengarsipan', 'surat_keluar');
 
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $aksi = $_GET['aksi'] ?? 'daftar';
@@ -140,6 +142,7 @@ try {
 
             $pdo->prepare('UPDATE surat SET status_arsip = \'diarsipkan\', tanggal_arsip = ?, lokasi_arsip = ?, keterangan_arsip = ?, file_arsip = ?, file_nama = ?, link_drive = ? WHERE id = ?')
                 ->execute([$tglArsip, $lokasi, $ket, $fileBaru, $namaBaru, $linkBaru, $id]);
+            catat_jejak($pdo, 'k', $id, 'arsip', 'Diarsipkan' . ($lokasi !== '' ? ' di ' . $lokasi : ''));
             json_keluar(['ok' => true]);
 
         case 'unggah': {
@@ -170,6 +173,7 @@ try {
             // File surat tetap disimpan (juga dipakai di Disposisi); hanya status dan data arsip fisik yang direset.
             $pdo->prepare('UPDATE surat SET status_arsip = \'belum\', tanggal_arsip = NULL, lokasi_arsip = \'\', keterangan_arsip = \'\' WHERE id = ?')
                 ->execute([$id]);
+            catat_jejak($pdo, 'k', $id, 'batal_arsip', 'Arsip dibatalkan');
             json_keluar(['ok' => true]);
 
         default:

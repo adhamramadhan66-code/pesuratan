@@ -8,7 +8,7 @@
         (function () {
             try {
                 const user = JSON.parse(sessionStorage.getItem('kampuslyCurrentUser') || 'null');
-                if (!user || user.email !== 'admin@tsu.ac.id') window.location.replace('index.html');
+                if (!user) window.location.replace('index.html');
             } catch (error) {
                 window.location.replace('index.html');
             }
@@ -16,7 +16,7 @@
     </script>
     <title>Surat Keluar | Persuratan TSU</title>
     <link rel="stylesheet" href="style.css?v=13">
-    <link rel="stylesheet" href="surat.css?v=18">
+    <link rel="stylesheet" href="surat.css?v=20">
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script>
@@ -111,6 +111,7 @@
         <section class="panel">
             <div class="panel-head">
                 <div><h3>Alur surat keluar</h3></div>
+                <button class="btn primary" type="button" id="btnAjukan">+ Tambah surat</button>
             </div>
             <div class="alur-info"><ol class="langkah">
                 <li><b>1</b> Penomoran <small>Nomor surat diambil di menu Penomoran</small></li>
@@ -129,9 +130,27 @@
                     <select id="fBulan" aria-label="Bulan"></select>
                 </div>
             </div>
+            <div id="boxPermohonan" class="permohonan" hidden>
+                <h4>Permohonan menunggu nomor</h4>
+                <ul id="listPermohonan"></ul>
+            </div>
             <div class="galeri" id="galeri"><p class="galeri-kosong">Memuat…</p></div>
         </section>
     </main>
+    <!-- Dialog tambah surat (permohonan surat keluar) -->
+    <dialog class="modal" id="dlgAjukan">
+        <form id="ajukanForm" novalidate>
+            <div class="modal-head"><h3>Tambah surat</h3><p>Ajukan surat; akun Penomoran akan memberi nomornya.</p></div>
+            <div class="modal-body">
+                <div class="field"><label for="p_judul">Judul permohonan surat keluar</label><input type="text" id="p_judul" maxlength="255" placeholder="Contoh: Permohonan izin penelitian ke Dinas Pendidikan"></div>
+                <div class="field"><label for="p_link">Link surat (Google Drive)</label><input type="url" id="p_link" placeholder="https://drive.google.com/file/d/..."><small>Unggah surat ke Google Drive, atur akses "Siapa saja dengan link", lalu tempel linknya.</small></div>
+                <div class="field"><label for="p_jalur">Dikirim ke</label>
+                    <select id="p_jalur"><option value="keluar">Surat Keluar (langsung, ke pihak luar)</option><option value="masuk">Surat Masuk (internal, lewat Disposisi)</option></select></div>
+                <div class="field"><label for="p_unit">Unit tujuan <span class="opt">(opsional)</span></label><select id="p_unit"><option value="">— Tidak ditentukan —</option></select></div>
+            </div>
+            <div class="modal-foot"><button type="button" class="btn" id="pBatal">Batal</button><button type="submit" class="btn primary" id="pSimpan">Ajukan</button></div>
+        </form>
+    </dialog>
     <!-- Dialog pengiriman -->
     <dialog class="modal" id="dlgKirim">
         <form id="kirimForm" novalidate>
@@ -148,9 +167,9 @@
     </button>
     <div class="toast" id="toast" role="status"></div>
 
-    <script src="app.js?v=7"></script>
+    <script src="app.js?v=8"></script>
     <script src="profil.js?v=1"></script>
-    <script src="surat_keluar.js?v=105"></script>
+    <script src="surat_keluar.js?v=106"></script>
     <script src="mobile.js?v=1"></script>
 </body>
 </html>

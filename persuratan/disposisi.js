@@ -58,6 +58,7 @@
         const aksi = [];
         if (!ok) aksi.push('<button class="btn sm primary" data-setuju="' + r.id + '">ACC</button>', '<button class="btn sm" data-ubah="' + r.id + '">Ubah</button>');
         else aksi.push('<button class="btn sm" data-batal="' + r.id + '">Batalkan ACC</button>');
+        aksi.push('<button class="btn sm" data-jejak="' + r.id + '">Rekam jejak</button>');
         aksi.push('<button class="btn sm danger" data-hapus="' + r.id + '">Hapus</button>');
         const sf = csv(r.sifat).map((k) => namaSifat(k)).join(', ');
         return App.kartuHtml({
@@ -156,6 +157,7 @@
         document.querySelectorAll('#fSifat input').forEach((c) => { c.checked = c.value === sf1; });
         $('d_tanggal').value = r.tanggal_terima || hariIni();
         $('d_hal').value = r.hal || ''; $('d_pemohon').value = r.pemohon || ''; $('d_tujuan').value = r.tujuan_disposisi || '';
+        $('d_unit').value = r.unit_tujuan || '';
     }
 
     // Lembar disposisi hanya diubah (dibuat otomatis saat file surat diunggah)
@@ -165,6 +167,28 @@
         $('d_sumber').innerHTML = '<option value="x">' + esc(labelSurat(d) + ' — ' + d.hal) + '</option>'; $('d_sumber').value = 'x';
         isiForm(d); dlg.showModal(); dlg.scrollTop = 0;
     }
+    // Pilihan unit untuk inbox
+    api('api/surat.php?aksi=opsi').then((o) => {
+        $('d_unit').innerHTML = '<option value="">— Tidak ditentukan —</option>' + o.unit.map((u) => '<option value="' + esc(u.kode) + '">' + esc(u.nama) + '</option>').join('');
+    }).catch(() => {});
+
+    // Rekam jejak: perjalanan surat dari nomor sampai arsip
+    const WAKTU = (w) => { const t = new Date(String(w).replace(' ', 'T')); return isNaN(t) ? w : t.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }); };
+    async function bukaJejak(id) {
+        const r = baris.find((x) => x.id === id);
+        $('jejakJudul').textContent = r ? labelSurat(r) + ' — ' + (r.hal || '') : '';
+        $('jejakPosisi').textContent = 'Memuat…'; $('jejakList').innerHTML = '';
+        $('dlgJejak').showModal();
+        try {
+            const d = await api('api/jejak.php?disposisi_id=' + id);
+            $('jejakPosisi').innerHTML = '<b>Posisi sekarang:</b> ' + esc(d.posisi);
+            $('jejakList').innerHTML = d.jejak.length ? d.jejak.map((e) => '<li>' + esc(e.keterangan) + '<time>' + esc(WAKTU(e.waktu)) + (e.oleh ? ' · ' + esc(e.oleh) : '') + '</time></li>').join('')
+                : '<li>Belum ada kejadian tercatat.</li>';
+        } catch (e) { $('jejakPosisi').textContent = e.message; }
+    }
+    $('jejakTutup').addEventListener('click', () => $('dlgJejak').close());
+    $('dlgJejak').addEventListener('click', (e) => { if (e.target === $('dlgJejak')) $('dlgJejak').close(); });
+
     $('dlgBatal').addEventListener('click', () => dlg.close());
     dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 
@@ -176,7 +200,7 @@
             : !$('d_hal').value.trim() ? 'Isi hal (perihal).' : '';
         if (salah) { toast(salah, true); return; }
         const data = { aksi: 'ubah', id: editId, tanggal_terima: $('d_tanggal').value, sifat, hal: $('d_hal').value,
-            pemohon: $('d_pemohon').value, tujuan_disposisi: $('d_tujuan').value };
+            pemohon: $('d_pemohon').value, tujuan_disposisi: $('d_tujuan').value, unit_tujuan: $('d_unit').value };
         const btn = $('dlgSimpan'); btn.disabled = true;
         try {
             const d = await api(API, data);
@@ -201,11 +225,12 @@
             const rr = baris.find((x) => +x.id === +b.dataset.pilih); if (!rr) return;
             App.pilihBukaGanti(rr.link_drive || API + '?aksi=file&id=' + rr.id, () => bukaUnggah(null, rr)); return;
         }
-        const id = +(b.dataset.unggahKe || b.dataset.ubah || b.dataset.setuju || b.dataset.batal || b.dataset.hapus);
+        const id = +(b.dataset.unggahKe || b.dataset.ubah || b.dataset.setuju || b.dataset.batal || b.dataset.hapus || b.dataset.jejak);
         const r = baris.find((x) => +x.id === id); if (!r) return;
         try {
             if (b.dataset.unggahKe) bukaUnggah(null, r);
             else if (b.dataset.ubah) await bukaUbah(id);
+            else if (b.dataset.jejak) await bukaJejak(id);
             else if (b.dataset.setuju) {
                 if (!r.tujuan_disposisi) { toast('Isi dulu "Disalurkan kepada" sebelum meng-ACC.', true); await bukaUbah(id); return; }
                 if (!confirm('ACC disposisi ' + r.no_disposisi + ' (disalurkan kepada ' + r.tujuan_disposisi + ')?\n\n' +

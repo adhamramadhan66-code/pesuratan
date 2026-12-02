@@ -312,3 +312,28 @@ dialog.detail .modal-body { gap: .6rem; }
 .detail-baris { margin: 0; font-size: .9rem; line-height: 1.5; }
 dialog.detail .modal-foot.aksi { flex-wrap: wrap; justify-content: flex-start; }
 dialog.detail .kartu-thumb { aspect-ratio: 16 / 9; max-height: 15rem; }
+
+/* Kelola akun */
+.akun-list{display:flex;flex-direction:column;gap:.5rem}
+.akun-baris{display:flex;gap:1rem;justify-content:space-between;align-items:center;padding:.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,.1));border-radius:10px;flex-wrap:wrap}
+.akun-baris.nonaktif{opacity:.6}
+.akun-info{min-width:0;flex:1 1 260px}
+.akun-info .muted{font-size:.8125rem;overflow-wrap:anywhere}
+.akun-aksi{display:flex;gap:.5rem}
+.izin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.5rem}
+label.cek{display:flex;gap:.5rem;align-items:center;cursor:pointer}
+
+/* Permohonan surat keluar & rekam jejak */
+.permohonan { list-style: none; margin: 0; padding: 12px 20px; border-bottom: 1px solid var(--border-color); }
+.permohonan h4 { margin: 0 0 8px; font-size: 13px; }
+.permohonan ul { list-style: none; margin: 0; padding: 0; }
+.permohonan li { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 8px 0; border-top: 1px dashed var(--border-color); }
+.permohonan li:first-child { border-top: 0; }
+.permohonan li > span { min-width: 0; overflow-wrap: anywhere; }
+.permohonan small { color: var(--text-muted, #667); }
+.jejak { list-style: none; margin: 0; padding: 0 0 0 18px; border-left: 2px solid var(--border-color); }
+.jejak li { position: relative; padding: 0 0 14px 14px; }
+.jejak li::before { content: ""; position: absolute; left: -24px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: var(--primary, #2563eb); border: 2px solid var(--bg-card, #fff); }
+.jejak li:last-child::before { background: #16a34a; }
+.jejak time { display: block; font-size: 11px; color: var(--text-muted, #667); }
+.jejak-posisi { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; background: rgba(37, 99, 235, .08); font-size: 13px; }

@@ -9,7 +9,7 @@
 
     // ---------- Daftar ----------
     async function muat() {
-        const p = new URLSearchParams({ aksi: 'daftar', arsip, acc: $('fAcc').value, jenis: $('fJenis').value, sifat: $('fSifat').value, q: $('q').value.trim(), tahun: $('fTahun').value, bulan: $('fBulan').value });
+        const p = new URLSearchParams({ aksi: 'daftar', arsip, acc: $('fAcc').value, jenis: $('fJenis').value, unit: $('fUnit').value, sifat: $('fSifat').value, q: $('q').value.trim(), tahun: $('fTahun').value, bulan: $('fBulan').value });
         try {
             const d = await api(API + '?' + p);
             baris = d.surat_masuk;
@@ -39,7 +39,7 @@
             return App.kartuHtml({
                 kelas: sudah ? 'ok' : 'bad', judulTeks: r.nomor_agenda, judul: esc(r.nomor_agenda),
                 thumb: App.thumbSurat({ ada: r.ada_file, link: r.link_drive, url: API + '?aksi=file&id=' + r.id, nama: r.file_nama }),
-                sub: [esc(r.perihal), esc(r.pengirim) + ' · ' + (r.jenis_pengirim === 'internal' ? 'Internal' : 'Eksternal') + ' · ' + esc(NAMA_SIFAT[r.sifat] || r.sifat)],
+                sub: [esc(r.perihal), esc(r.pengirim) + ' · ' + (r.jenis_pengirim === 'internal' ? 'Internal' : 'Eksternal') + ' · ' + esc(NAMA_SIFAT[r.sifat] || r.sifat) + (r.unit_tujuan_nama ? ' · Inbox: ' + esc(r.unit_tujuan_nama) : '')],
                 status: '<span class="badge ' + (+r.acc_masuk ? 'ok' : 'warn') + '">' + (+r.acc_masuk ? 'Sudah di-ACC' : 'Belum di-ACC') + '</span>' +
                     '<span class="badge ' + (sudah ? 'ok' : 'warn') + '">' + (sudah ? 'Diarsipkan' : 'Belum diarsipkan') + '</span>',
                 aksi: aksi.join(''),
@@ -58,7 +58,7 @@
         r = r || {};
         $('m_terima').value = r.tanggal_terima || hariIni(); $('m_tgl').value = r.tanggal_surat || ''; $('m_asal').value = r.nomor_surat_asal || '';
         document.querySelectorAll('input[name="m_jenis"]').forEach((c) => { c.checked = c.value === (r.jenis_pengirim || 'eksternal'); });
-        $('m_pengirim').value = r.pengirim || ''; $('m_perihal').value = r.perihal || ''; $('m_tujuan').value = r.tujuan || '';
+        $('m_pengirim').value = r.pengirim || ''; $('m_perihal').value = r.perihal || ''; $('m_tujuan').value = r.tujuan || ''; $('m_unit').value = r.unit_tujuan || '';
         $('m_sifat').value = r.sifat || 'biasa'; $('m_link').value = ''; $('m_hapusFile').checked = false;
         $('fileNowM').style.display = r.ada_file ? '' : 'none';
         if (r.ada_file) { $('fileNowNamaM').textContent = r.link_drive ? 'Link Google Drive' : r.file_nama; $('fileNowLihatM').href = r.link_drive || API + '?aksi=file&id=' + r.id; }
@@ -77,7 +77,7 @@
         const fd = new FormData();
         fd.append('aksi', editId ? 'ubah' : 'tambah'); if (editId) fd.append('id', editId);
         [['tanggal_terima', 'm_terima'], ['tanggal_surat', 'm_tgl'], ['nomor_surat_asal', 'm_asal'], ['pengirim', 'm_pengirim'], ['perihal', 'm_perihal'],
-         ['tujuan', 'm_tujuan'], ['sifat', 'm_sifat']].forEach(([k, id]) => fd.append(k, $(id).value));
+         ['tujuan', 'm_tujuan'], ['unit_tujuan', 'm_unit'], ['sifat', 'm_sifat']].forEach(([k, id]) => fd.append(k, $(id).value));
         fd.append('jenis_pengirim', jenisDipilih());
         if ($('m_hapusFile').checked) fd.append('hapus_file', '1');
         if (file) fd.append('link', file);
@@ -140,6 +140,16 @@
             }
         } catch (e) { toast(e.message, true); }
     });
+
+    // ---------- Inbox unit ----------
+    const u0 = App.user || {};
+    if (u0.peran !== 'utama' && u0.unit_kode) $('fUnit').hidden = true;     // akun unit hanya melihat inbox unitnya sendiri
+    api('api/surat.php?aksi=opsi').then((o) => {
+        const opsiUnit = o.unit.map((u) => '<option value="' + esc(u.kode) + '">' + esc(u.nama) + '</option>').join('');
+        $('fUnit').innerHTML = '<option value="">Semua unit</option><option value="_tanpa">Tanpa unit</option>' + opsiUnit;
+        $('m_unit').innerHTML = '<option value="">— Tidak ditentukan —</option>' + opsiUnit;
+    }).catch(() => {});
+    $('fUnit').addEventListener('change', muat);
 
     // ---------- Mulai ----------
     $('fBulan').innerHTML = '<option value="">Semua bulan</option>' + BULAN.map((b, i) => '<option value="' + (i + 1) + '">' + b + '</option>').join('');

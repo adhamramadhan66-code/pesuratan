@@ -83,9 +83,18 @@ function baca_form(array $in): array
     return [$d, null];
 }
 
+/** Kode unit valid, null bila kosong, false bila tidak dikenal. */
+function unit_valid(PDO $pdo, $v)
+{
+    $v = trim((string) $v);
+    if ($v === '') return null;
+    $st = $pdo->prepare('SELECT kode FROM unit WHERE kode = ?'); $st->execute([$v]);
+    return $st->fetchColumn() ?: false;
+}
+
 const ACC_SQL = '(CASE WHEN s.acc_masuk = 1 OR (SELECT d.status FROM disposisi d WHERE d.surat_masuk_id = s.id OR (s.dari_surat_id IS NOT NULL AND d.surat_id = s.dari_surat_id) ORDER BY d.id LIMIT 1) = \'disetujui\' THEN \'disetujui\' END)';
 
-const KOLOM = 's.id, s.nomor_agenda, s.nomor_surat_asal, s.tanggal_surat, s.tanggal_terima, s.jenis_pengirim, s.pengirim, s.perihal, s.sifat, s.tujuan, s.status,
+const KOLOM = 's.id, s.nomor_agenda, s.nomor_surat_asal, s.tanggal_surat, s.tanggal_terima, s.jenis_pengirim, s.pengirim, s.perihal, s.sifat, s.tujuan, s.status, s.unit_tujuan, (SELECT u.nama FROM unit u WHERE u.kode = s.unit_tujuan) AS unit_tujuan_nama,
                s.status_arsip, s.tanggal_arsip, s.lokasi_arsip, s.keterangan_arsip, s.file_nama, s.link_drive, (s.file_arsip <> \'\' OR s.link_drive <> \'\') AS ada_file, s.dari_surat_id,
                (SELECT d.id FROM disposisi d WHERE d.surat_masuk_id = s.id OR (s.dari_surat_id IS NOT NULL AND d.surat_id = s.dari_surat_id) ORDER BY d.id LIMIT 1) AS disposisi_id,
                (SELECT d.no_disposisi FROM disposisi d WHERE d.surat_masuk_id = s.id OR (s.dari_surat_id IS NOT NULL AND d.surat_id = s.dari_surat_id) ORDER BY d.id LIMIT 1) AS no_disposisi,
@@ -94,6 +103,7 @@ const KOLOM = 's.id, s.nomor_agenda, s.nomor_surat_asal, s.tanggal_surat, s.tang
 
 try {
     $pdo = db();
+    $akunIni = izin_wajib($pdo, 'surat_masuk', 'pengarsipan');
 
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         switch ($_GET['aksi'] ?? 'daftar') {
@@ -132,6 +142,11 @@ try {
                     $where[] = '(s.nomor_agenda LIKE ? OR s.nomor_surat_asal LIKE ? OR s.pengirim LIKE ? OR s.perihal LIKE ? OR s.tujuan LIKE ? OR s.lokasi_arsip LIKE ?)';
                     array_push($par, ...array_fill(0, 6, "%$q%"));
                 }
+                // Inbox unit: akun staf yang terikat unit hanya melihat surat untuk unitnya; akun utama bisa memfilter unit mana pun.
+                if ($akunIni['peran'] !== 'utama' && !empty($akunIni['unit_kode'])) { $where[] = 's.unit_tujuan = ?'; $par[] = $akunIni['unit_kode']; }
+                elseif (($u = trim((string) ($_GET['unit'] ?? ''))) !== '') {
+                    if ($u === '_tanpa') $where[] = 's.unit_tujuan IS NULL'; else { $where[] = 's.unit_tujuan = ?'; $par[] = $u; }
+                }
                 if ((int) ($_GET['tahun'] ?? 0) > 0) { $where[] = 's.tahun = ?'; $par[] = (int) $_GET['tahun']; }
                 if ((int) ($_GET['bulan'] ?? 0) > 0) { $where[] = 's.bulan = ?'; $par[] = (int) $_GET['bulan']; }
                 $sql = 'SELECT ' . KOLOM . ' FROM surat_masuk s' . ($where ? ' WHERE ' . implode(' AND ', $where) : '')
@@ -162,6 +177,8 @@ try {
             if ($err) keluar(['error' => $err], 422);
             $tahun = (int) substr($d['tanggal_terima'], 0, 4);
             $bulan = (int) substr($d['tanggal_terima'], 5, 2);
+            $unit = unit_valid($pdo, $_POST['unit_tujuan'] ?? '');
+            if ($unit === false) keluar(['error' => 'Unit tujuan tidak dikenal.'], 422);
             $berkas = simpan_unggahan();
             if (($link = link_drive_bersih($_POST['link'] ?? '')) === null) keluar(['error' => 'Link harus berupa tautan Google Drive (https://drive.google.com/...).'], 422);
             for ($coba = 0; $coba < 5; $coba++) {
@@ -171,10 +188,12 @@ try {
                 $agenda = sprintf('%03d/AGD/%s/%d', $urut, bulan_romawi($bulan), $tahun);
                 try {
                     $pdo->prepare('INSERT INTO surat_masuk (tahun, bulan, urut, nomor_agenda, nomor_surat_asal, tanggal_surat, tanggal_terima, jenis_pengirim,
-                            pengirim, perihal, sifat, tujuan, status, file_arsip, file_nama, link_drive) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+                            pengirim, perihal, sifat, tujuan, status, file_arsip, file_nama, link_drive, unit_tujuan) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
                         ->execute([$tahun, $bulan, $urut, $agenda, $d['nomor_surat_asal'], $d['tanggal_surat'], $d['tanggal_terima'], $d['jenis_pengirim'],
-                            $d['pengirim'], $d['perihal'], $d['sifat'], $d['tujuan'], 'diterima', $berkas[0] ?? '', $berkas[1] ?? '', $link]);
-                    keluar(['ok' => true, 'id' => (int) $pdo->lastInsertId(), 'nomor_agenda' => $agenda], 201);
+                            $d['pengirim'], $d['perihal'], $d['sifat'], $d['tujuan'], 'diterima', $berkas[0] ?? '', $berkas[1] ?? '', $link, $unit]);
+                    $baru = (int) $pdo->lastInsertId();
+                    catat_jejak($pdo, 'm', $baru, 'diterima', 'Surat masuk dicatat (' . $agenda . ')' . ($unit ? ', inbox unit ' . $unit : ''));
+                    keluar(['ok' => true, 'id' => $baru, 'nomor_agenda' => $agenda], 201);
                 } catch (PDOException $e) {
                     if ($e->getCode() !== '23000') { if ($berkas) hapus_file($berkas[0]); throw $e; }
                 }
@@ -193,10 +212,13 @@ try {
             if (($lb = link_drive_bersih($_POST['link'] ?? '')) === null) keluar(['error' => 'Link harus berupa tautan Google Drive (https://drive.google.com/...).'], 422);
             if ($lb !== '') { hapus_file($file); $file = ''; $nama = ''; $link = $lb; }
             if ($berkas = simpan_unggahan()) { hapus_file($file); [$file, $nama] = $berkas; $link = ''; }
+            $unit = unit_valid($pdo, $_POST['unit_tujuan'] ?? '');
+            if ($unit === false) keluar(['error' => 'Unit tujuan tidak dikenal.'], 422);
             $pdo->prepare('UPDATE surat_masuk SET nomor_surat_asal = ?, tanggal_surat = ?, tanggal_terima = ?, jenis_pengirim = ?, pengirim = ?, perihal = ?, sifat = ?,
-                    tujuan = ?, status = ?, file_arsip = ?, file_nama = ?, link_drive = ? WHERE id = ?')
+                    tujuan = ?, status = ?, file_arsip = ?, file_nama = ?, link_drive = ?, unit_tujuan = ? WHERE id = ?')
                 ->execute([$d['nomor_surat_asal'], $d['tanggal_surat'], $d['tanggal_terima'], $d['jenis_pengirim'], $d['pengirim'], $d['perihal'], $d['sifat'],
-                    $d['tujuan'], $d['status'], $file, $nama, $link, $id]);
+                    $d['tujuan'], $d['status'], $file, $nama, $link, $unit, $id]);
+            if (($lama['unit_tujuan'] ?? null) !== $unit) catat_jejak($pdo, 'm', $id, 'diteruskan', 'Inbox dipindah ke unit ' . ($unit ?: '-'));
             keluar(['ok' => true, 'nomor_agenda' => $lama['nomor_agenda']]);
 
         case 'hapus':
@@ -214,6 +236,7 @@ try {
             $id = (int) ($_POST['id'] ?? 0);
             if (!ambil($pdo, $id)) keluar(['error' => 'Surat masuk tidak ditemukan.'], 404);
             $pdo->prepare('UPDATE surat_masuk SET acc_masuk = ? WHERE id = ?')->execute([empty($_POST['nilai']) ? 0 : 1, $id]);
+            catat_jejak($pdo, 'm', $id, empty($_POST['nilai']) ? 'batal_acc' : 'acc', empty($_POST['nilai']) ? 'ACC Surat Masuk dibatalkan' : 'Di-ACC di Surat Masuk');
             keluar(['ok' => true]);
 
         case 'status':
@@ -238,6 +261,7 @@ try {
             if ($lokasi === '' && $file === '' && $link === '') keluar(['error' => 'Isi lokasi arsip fisik atau unggah file scan (minimal salah satu).'], 422);
             $pdo->prepare('UPDATE surat_masuk SET status_arsip = \'diarsipkan\', tanggal_arsip = ?, lokasi_arsip = ?, keterangan_arsip = ?, file_arsip = ?, file_nama = ?, link_drive = ? WHERE id = ?')
                 ->execute([$tgl, $lokasi, $ket, $file, $nama, $link, $id]);
+            catat_jejak($pdo, 'm', $id, 'arsip', 'Diarsipkan' . ($lokasi !== '' ? ' di ' . $lokasi : ''));
             keluar(['ok' => true]);
 
         case 'arsip_batal':
@@ -245,6 +269,7 @@ try {
             if (!ambil($pdo, $id)) keluar(['error' => 'Surat masuk tidak ditemukan.'], 404);
             // file scan surat tetap disimpan; hanya status dan data arsip fisik yang direset
             $pdo->prepare('UPDATE surat_masuk SET status_arsip = \'belum\', tanggal_arsip = NULL, lokasi_arsip = \'\', keterangan_arsip = \'\' WHERE id = ?')->execute([$id]);
+            catat_jejak($pdo, 'm', $id, 'batal_arsip', 'Arsip dibatalkan');
             keluar(['ok' => true]);
 
         default:

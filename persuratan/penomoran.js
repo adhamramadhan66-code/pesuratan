@@ -111,6 +111,7 @@
             else {
                 $('hasilNomor').textContent = d.nomor_surat;
                 idBaru = d.id;
+                if (permohonanId) { try { await api(APIP, { aksi: 'selesai', id: permohonanId, surat_id: d.id }); } catch (e) { toast(e.message, true); } permohonanId = 0; muatPermohonan(); }
                 $('hasilBox').style.display = '';
                 toast('Surat tersimpan dengan nomor ' + d.nomor_surat);
                 const keKeluar = data.jalur === 'keluar';
@@ -145,6 +146,28 @@
         catch (e) { toast('Tidak bisa menyalin otomatis. Salin manual: ' + t, true); }
     });
 
+    // ---------- Permohonan dari Surat Keluar ----------
+    const APIP = 'api/permohonan.php';
+    let permohonanId = 0, daftarPermohonan = [];
+    async function muatPermohonan() {
+        try {
+            daftarPermohonan = (await api(APIP + '?status=menunggu')).permohonan;
+            $('panelPermohonan').hidden = !daftarPermohonan.length;
+            $('listPermohonan').innerHTML = daftarPermohonan.map((p) =>
+                '<li><span><b>' + esc(p.judul) + '</b><small> · ' + esc(p.pemohon) + ' · ' + (p.jalur === 'masuk' ? 'Surat Masuk' : 'Surat Keluar') +
+                (p.link_drive ? ' · <a href="' + esc(p.link_drive) + '" target="_blank" rel="noopener">buka surat</a>' : '') + '</small></span>' +
+                '<button class="btn sm primary" data-proses="' + p.id + '">Proses</button></li>').join('');
+        } catch (e) { $('panelPermohonan').hidden = true; }
+    }
+    $('listPermohonan').addEventListener('click', (ev) => {
+        const b = ev.target.closest('[data-proses]'); if (!b) return;
+        const p = daftarPermohonan.find((x) => x.id === +b.dataset.proses); if (!p) return;
+        keModeTambah(true);
+        permohonanId = p.id; el.perihal.value = p.judul; setRadio('jalur', p.jalur === 'masuk' ? 'disposisi' : 'keluar');
+        toast('Form diisi dari permohonan. Lengkapi jenis & unit, lalu simpan.');
+        $('formPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
     // ---------- Mulai ----------
     (async function mulai() {
         el.tanggal.value = hariIni();
@@ -153,6 +176,6 @@
             isiOpsi(el.jenis, opsi.jenis, 'Pilih jenis surat…', (x) => x.nama + ' (' + x.kode + ')');
             isiOpsi(el.unit, opsi.unit, 'Pilih unit pembuat…', (x) => x.nama + ' (' + x.kode + ')');
         } catch (e) { toast(e.message, true); }
-        pratinjau(); muatUrut();
+        pratinjau(); muatUrut(); muatPermohonan();
     })();
 })();

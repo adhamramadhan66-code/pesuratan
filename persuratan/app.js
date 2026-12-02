@@ -4,21 +4,55 @@
     const SESSION_KEY = 'kampuslyCurrentUser';
     const $ = (id) => document.getElementById(id);
 
-    // ---------- Sesi login (prototipe, sama seperti sebelumnya) ----------
+    // ---------- Sesi login & izin menu ----------
+    const MENU_HALAMAN = { 'dashboard.html': 'dashboard', 'penomoran.html': 'penomoran', 'disposisi.html': 'disposisi', 'surat_masuk.html': 'surat_masuk', 'surat_keluar.html': 'surat_keluar', 'arsip.html': 'pengarsipan' };
+    function bacaSesi() { try { return JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { return null; } }
     function cekSesi() {
-        try {
-            const u = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
-            if (!u || u.email !== 'admin@tsu.ac.id') { window.location.replace('index.html'); return null; }
-            return u;
-        } catch (e) { window.location.replace('index.html'); return null; }
+        const u = bacaSesi();
+        if (!u) { window.location.replace('index.html'); return null; }
+        return u;
     }
-    const user = cekSesi();
+    let user = cekSesi();
+
+    // Sembunyikan menu tanpa izin, tambah menu Kelola Akun untuk akun utama, dan alihkan bila halaman ini tidak diizinkan.
+    function terapkanIzin(u) {
+        if (!u) return;
+        const izin = u.izin || [];
+        document.querySelectorAll('.nav-menu .nav-item').forEach((a) => {
+            const m = MENU_HALAMAN[a.getAttribute('href')];
+            if (m && !izin.includes(m)) a.style.display = 'none';
+        });
+        const menu = document.querySelector('.nav-menu');
+        if (u.peran === 'utama' && menu && !menu.querySelector('[href="akun.html"]')) {
+            const a = document.createElement('a');
+            a.href = 'akun.html'; a.className = 'nav-item' + (location.pathname.endsWith('akun.html') ? ' active' : '');
+            a.innerHTML = '<i data-lucide="users" class="icon"></i><span>Kelola Akun</span>';
+            menu.appendChild(a);
+            if (window.lucide) window.lucide.createIcons();
+        }
+        const hal = location.pathname.split('/').pop() || 'index.html';
+        const m = MENU_HALAMAN[hal];
+        if ((m && !izin.includes(m)) || (hal === 'akun.html' && u.peran !== 'utama')) {
+            const pertama = Object.keys(MENU_HALAMAN).find((h) => izin.includes(MENU_HALAMAN[h]));
+            window.location.replace(pertama || 'index.html');
+        }
+    }
     if (user && $('currentUserLabel')) $('currentUserLabel').textContent = user.name || user.email;
+    terapkanIzin(user);
+    // Pastikan sesi di server masih berlaku dan izinnya terbaru.
+    fetch('api/auth.php?aksi=me', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).then((d) => {
+        if (!d || !d.akun) { try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {} window.location.replace('index.html'); return; }
+        user = { id: d.akun.id, email: d.akun.email, name: d.akun.nama, peran: d.akun.peran, izin: d.akun.izin, unit_kode: d.akun.unit_kode };
+        try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(user)); } catch (e) {}
+        if ($('currentUserLabel')) $('currentUserLabel').textContent = user.name || user.email;
+        terapkanIzin(user);
+    }).catch(() => {});
     window.addEventListener('pageshow', cekSesi);
     if ($('logoutBtn')) $('logoutBtn').addEventListener('click', (ev) => {
         ev.preventDefault();
         try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
-        window.location.replace('index.html?logout=1');
+        fetch('api/auth.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ aksi: 'logout' }) })
+            .catch(() => {}).then(() => window.location.replace('index.html?logout=1'));
     });
 
     // ---------- Tema gelap/terang ----------
@@ -77,6 +111,7 @@
         try { res = await fetch(url, opsi); } catch (e) { throw new Error('Tidak dapat terhubung ke server.'); }
         let data = null;
         try { data = await res.json(); } catch (e) {}
+        if (res.status === 401) { try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {} window.location.replace('index.html'); }
         if (!res.ok || !data) {
             throw new Error((data && data.error) || 'Server PHP tidak aktif. Buka lewat Laragon (http://localhost/...) atau jalankan jalankan.bat.');
         }
@@ -228,5 +263,5 @@
         tt = setTimeout(() => t.classList.remove('show'), 3200);
     }
 
-    window.App = { $, esc, tglIndo, hariIni, api, toast, BULAN, IKON, thumb, cekFile, kartuHtml, thumbFile, driveId, thumbLink, thumbSurat, pilihBukaGanti, mintaLink };
+    window.App = { get user() { return user; }, $, esc, tglIndo, hariIni, api, toast, BULAN, IKON, thumb, cekFile, kartuHtml, thumbFile, driveId, thumbLink, thumbSurat, pilihBukaGanti, mintaLink };
 })();

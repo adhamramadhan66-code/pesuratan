@@ -8,7 +8,7 @@
         (function () {
             try {
                 const user = JSON.parse(sessionStorage.getItem('kampuslyCurrentUser') || 'null');
-                if (!user || user.email !== 'admin@tsu.ac.id') window.location.replace('index.html');
+                if (!user) window.location.replace('index.html');
             } catch (error) {
                 window.location.replace('index.html');
             }
@@ -16,7 +16,7 @@
     </script>
     <title>Disposisi | Persuratan TSU</title>
     <link rel="stylesheet" href="style.css?v=13">
-    <link rel="stylesheet" href="surat.css?v=18">
+    <link rel="stylesheet" href="surat.css?v=20">
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script>
@@ -146,6 +146,9 @@
                         <datalist id="listTujuan"><option value="Rektor"><option value="Wakil Rektor 1"><option value="Wakil Rektor 2"><option value="Wakil Rektor 3">
                             <option value="Sekretaris Universitas"><option value="Dekan"><option value="Kepala Biro"></datalist>
                         <span class="help">Pejabat atau unit yang harus menerima dan menyetujui surat ini.</span></div>
+                    <div class="field full"><label for="d_unit">Inbox unit tujuan <span class="opt">(opsional)</span></label>
+                        <select id="d_unit"><option value="">— Tidak ditentukan —</option></select>
+                        <span class="help">Setelah di-ACC, surat masuk ke inbox unit ini di menu Surat Masuk. Akun unit lain tidak melihatnya.</span></div>
                     <div class="field"><label for="d_tanggal">Tanggal disposisi <span class="req">*</span></label><input type="date" id="d_tanggal"></div>
                     <div class="field"><label for="d_pemohon">Pemohon <span class="req">*</span></label><input type="text" id="d_pemohon" maxlength="100" placeholder="Nama yang memohon penyaluran"></div>
                     <div class="field full"><span class="lbl">Sifat <span class="req">*</span> <span class="opt">(pilih salah satu)</span></span>
@@ -167,6 +170,11 @@
     </dialog>
 
     <!-- Unggah file surat (kartu +): surat otomatis masuk ke daftar disposisi -->
+    <dialog class="modal" id="dlgJejak">
+        <div class="modal-head"><h3>Rekam jejak surat</h3><p id="jejakJudul"></p></div>
+        <div class="modal-body"><p class="jejak-posisi" id="jejakPosisi"></p><ul class="jejak" id="jejakList"></ul></div>
+        <div class="modal-foot"><button type="button" class="btn primary" id="jejakTutup">Tutup</button></div>
+    </dialog>
     <dialog class="modal" id="dlgUnggah">
         <form id="unggahForm" novalidate>
             <div class="modal-head">
@@ -204,9 +212,9 @@
     </button>
     <div class="toast" id="toast" role="status"></div>
 
-    <script src="app.js?v=7"></script>
+    <script src="app.js?v=8"></script>
     <script src="profil.js?v=1"></script>
-    <script src="disposisi.js?v=104"></script>
+    <script src="disposisi.js?v=106"></script>
     <script src="mobile.js?v=1"></script>
 </body>
 </html>

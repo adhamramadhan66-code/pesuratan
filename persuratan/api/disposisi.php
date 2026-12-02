@@ -106,7 +106,13 @@ function baca_form(PDO $pdo, array $in, bool $baru): array
         'pemohon'          => teks($in['pemohon'] ?? '', 100),
         'tujuan_disposisi' => teks($in['tujuan_disposisi'] ?? '', 100),
         'isi'              => nomor_isi($in['isi'] ?? []),
+        'unit_tujuan'      => null,
     ];
+    $ut = trim((string) ($in['unit_tujuan'] ?? ''));
+    if ($ut !== '') {
+        if (!satu_baris($pdo, 'SELECT kode FROM unit WHERE kode = ?', [$ut])) return [null, null, 'Unit tujuan tidak dikenal.'];
+        $d['unit_tujuan'] = $ut;
+    }
     $sifat = array_slice(array_values(array_intersect(SIFAT_BOLEH, array_map('strval', (array) ($in['sifat'] ?? [])))), 0, 1);   // satu sifat saja
     $d['sifat'] = implode(',', $sifat);
 
@@ -164,7 +170,7 @@ const KOLOM = 'd.id, d.surat_id, d.surat_masuk_id,
                (SELECT s.nomor_surat FROM surat s WHERE s.id = d.surat_id) AS nomor_surat,
                (SELECT m.nomor_agenda FROM surat_masuk m WHERE m.id = d.surat_masuk_id) AS nomor_agenda,
                d.no_disposisi, d.tanggal_terima, d.sifat, d.hal, d.kode_jenis, d.unit_kode, d.kode_tujuan, d.untuk, d.pemohon,
-               d.tujuan_disposisi, d.isi, d.status, d.tanggal_setuju, d.disetujui_oleh,
+               d.tujuan_disposisi, d.unit_tujuan, (SELECT u.nama FROM unit u WHERE u.kode = d.unit_tujuan) AS unit_tujuan_nama, d.isi, d.status, d.tanggal_setuju, d.disetujui_oleh,
                COALESCE((SELECT s.file_nama FROM surat s WHERE s.id = d.surat_id),
                         (SELECT m.file_nama FROM surat_masuk m WHERE m.id = d.surat_masuk_id), \'\') AS file_nama,
                COALESCE((SELECT s.link_drive FROM surat s WHERE s.id = d.surat_id),
@@ -185,10 +191,10 @@ function sisip_disposisi(PDO $pdo, array $d): array
         $no = format_no($urut, $bulan, $tahun);
         try {
             $pdo->prepare('INSERT INTO disposisi (tahun, bulan, urut, no_disposisi, tanggal_terima, sifat, hal, kode_jenis, unit_kode,
-                    kode_tujuan, untuk, pemohon, tujuan_disposisi, isi, surat_id, surat_masuk_id)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+                    kode_tujuan, untuk, pemohon, tujuan_disposisi, isi, surat_id, surat_masuk_id, unit_tujuan)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
                 ->execute([$tahun, $bulan, $urut, $no, $d['tanggal_terima'], $d['sifat'], $d['hal'], $d['kode_jenis'], $d['unit_kode'],
-                    $d['kode_tujuan'], $d['untuk'], $d['pemohon'], $d['tujuan_disposisi'], $d['isi'], $d['surat_id'], $d['surat_masuk_id']]);
+                    $d['kode_tujuan'], $d['untuk'], $d['pemohon'], $d['tujuan_disposisi'], $d['isi'], $d['surat_id'], $d['surat_masuk_id'], $d['unit_tujuan'] ?? null]);
             $id = (int) $pdo->lastInsertId();
             if ($d['surat_masuk_id']) {
                 $pdo->prepare('UPDATE surat_masuk SET status = \'didisposisikan\' WHERE id = ? AND status = \'diterima\'')->execute([$d['surat_masuk_id']]);
@@ -252,6 +258,7 @@ function unggah_surat(PDO $pdo): void
         if ($berkas) hapus_file($berkas[0]);
         throw $e;
     }
+    catat_jejak($pdo, $tabel === 'surat' ? 'k' : 'm', $kid, 'unggah', ($lama ? 'Link/file surat diganti' : 'Surat diunggah (link Drive) dan masuk Disposisi'));
     hapus_file($s['file_arsip']);          // buang file lama bila diganti
     keluar(['ok' => true, 'id' => $id, 'no_disposisi' => $no ?? (string) ambil($pdo, $id)['no_disposisi'], 'baru' => !$lama], $lama ? 200 : 201);
 }
@@ -288,10 +295,11 @@ function catat_surat_masuk_otomatis(PDO $pdo, array $dsp): ?string
         $agenda = sprintf('%03d/AGD/%s/%d', $urut, bulan_romawi($bulan), $tahun);
         try {
             $pdo->prepare('INSERT INTO surat_masuk (tahun, bulan, urut, nomor_agenda, nomor_surat_asal, tanggal_surat, tanggal_terima, jenis_pengirim,
-                    pengirim, perihal, sifat, tujuan, status, file_arsip, file_nama, dari_surat_id, link_drive)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, \'internal\', ?, ?, ?, ?, \'didisposisikan\', ?, ?, ?, ?)')
+                    pengirim, perihal, sifat, tujuan, status, file_arsip, file_nama, dari_surat_id, link_drive, unit_tujuan)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, \'internal\', ?, ?, ?, ?, \'didisposisikan\', ?, ?, ?, ?, ?)')
                 ->execute([$tahun, $bulan, $urut, $agenda, $s['nomor_surat'], $s['tanggal_surat'], $hariIni,
-                    $pengirim, $s['perihal'], $sifat, $dsp['tujuan_disposisi'], $file, $nama, $s['id'], (string) $s['link_drive']]);
+                    $pengirim, $s['perihal'], $sifat, $dsp['tujuan_disposisi'], $file, $nama, $s['id'], (string) $s['link_drive'], $dsp['unit_tujuan'] ?? null]);
+            catat_jejak($pdo, 'k', (int) $s['id'], 'surat_masuk', 'Masuk ke Surat Masuk sebagai ' . $agenda . ($dsp['unit_tujuan'] ? ' (inbox unit ' . $dsp['unit_tujuan'] . ')' : ''));
             return $agenda;
         } catch (PDOException $e) {
             if ($e->getCode() !== '23000') { hapus_file($file); throw $e; }
@@ -333,6 +341,7 @@ function hapus_induk(PDO $pdo, string $t, int $id): void
 
 try {
     $pdo = db();
+    $akunIni = izin_wajib($pdo, 'disposisi');
     $metode = $_SERVER['REQUEST_METHOD'];
 
     if ($metode === 'GET') {
@@ -423,10 +432,10 @@ try {
                 $pdo->beginTransaction();
                 try {
                     $pdo->prepare('INSERT INTO disposisi (tahun, bulan, urut, no_disposisi, tanggal_terima, sifat, hal, kode_jenis, unit_kode,
-                            kode_tujuan, untuk, pemohon, tujuan_disposisi, isi, surat_id, surat_masuk_id)
-                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+                            kode_tujuan, untuk, pemohon, tujuan_disposisi, isi, surat_id, surat_masuk_id, unit_tujuan)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
                         ->execute([$tahun, $bulan, $urut, $no, $d['tanggal_terima'], $d['sifat'], $d['hal'], $d['kode_jenis'], $d['unit_kode'],
-                            $d['kode_tujuan'], $d['untuk'], $d['pemohon'], $d['tujuan_disposisi'], $d['isi'], $d['surat_id'], $d['surat_masuk_id']]);
+                            $d['kode_tujuan'], $d['untuk'], $d['pemohon'], $d['tujuan_disposisi'], $d['isi'], $d['surat_id'], $d['surat_masuk_id'], $d['unit_tujuan'] ?? null]);
                     $id = (int) $pdo->lastInsertId();
                     simpan_alur($pdo, $id, $alur);
                     // Surat masuk yang didisposisikan otomatis naik ke tahap "didisposisikan".
@@ -453,11 +462,15 @@ try {
             if ($err) keluar(['error' => $err], 422);
             $pdo->beginTransaction();
             try {
-                $pdo->prepare('UPDATE disposisi SET tanggal_terima = ?, sifat = ?, hal = ?, pemohon = ?, tujuan_disposisi = ? WHERE id = ?')
-                    ->execute([$d['tanggal_terima'], $d['sifat'], $d['hal'], $d['pemohon'], $d['tujuan_disposisi'], $id]);
+                $pdo->prepare('UPDATE disposisi SET tanggal_terima = ?, sifat = ?, hal = ?, pemohon = ?, tujuan_disposisi = ?, unit_tujuan = ? WHERE id = ?')
+                    ->execute([$d['tanggal_terima'], $d['sifat'], $d['hal'], $d['pemohon'], $d['tujuan_disposisi'], $d['unit_tujuan'], $id]);
                 if (array_key_exists('alur', $in)) simpan_alur($pdo, $id, $alur);   // form tidak lagi mengirim alur: data lama dibiarkan
                 $pdo->commit();
             } catch (Throwable $e) { if ($pdo->inTransaction()) $pdo->rollBack(); throw $e; }
+            if ($lama['tujuan_disposisi'] !== $d['tujuan_disposisi'] || ($lama['unit_tujuan'] ?? null) !== $d['unit_tujuan']) {
+                catat_jejak($pdo, $lama['surat_id'] ? 'k' : 'm', (int) ($lama['surat_id'] ?: $lama['surat_masuk_id']), 'diteruskan',
+                    'Disalurkan kepada ' . $d['tujuan_disposisi'] . ($d['unit_tujuan'] ? ' (unit ' . $d['unit_tujuan'] . ')' : ''));
+            }
             keluar(['ok' => true, 'no_disposisi' => $lama['no_disposisi']]);
 
         case 'hapus':
@@ -487,6 +500,9 @@ try {
             $oleh = teks($in['oleh'] ?? '', 100) ?: 'Admin';
             $pdo->prepare('UPDATE disposisi SET status = \'disetujui\', tanggal_setuju = ?, disetujui_oleh = ? WHERE id = ? AND status = \'belum\'')
                 ->execute([date('Y-m-d'), $oleh, $id]);
+            if ($d['surat_masuk_id']) $pdo->prepare('UPDATE surat_masuk SET unit_tujuan = ? WHERE id = ?')->execute([$d['unit_tujuan'], $d['surat_masuk_id']]);
+            $ref = (int) ($d['surat_id'] ?: $d['surat_masuk_id']); $jns = $d['surat_id'] ? 'k' : 'm';
+            if ($d['status'] !== 'disetujui') catat_jejak($pdo, $jns, $ref, 'acc', 'Disposisi ' . $d['no_disposisi'] . ' di-ACC oleh ' . $oleh . ', disalurkan kepada ' . $d['tujuan_disposisi']);
             // Surat yang di-ACC: tercatat sebagai Surat Keluar; bila internal, otomatis jadi Surat Masuk bagi penerimanya.
             keluar(['ok' => true, 'surat_masuk' => catat_surat_masuk_otomatis($pdo, $d)]);
 
@@ -494,6 +510,7 @@ try {
             $id = (int) ($in['id'] ?? 0);
             $d = ambil($pdo, $id);
             if (!$d) keluar(['error' => 'Disposisi tidak ditemukan.'], 404);
+            if ($d['status'] === 'disetujui') catat_jejak($pdo, $d['surat_id'] ? 'k' : 'm', (int) ($d['surat_id'] ?: $d['surat_masuk_id']), 'batal_acc', 'ACC disposisi ' . $d['no_disposisi'] . ' dibatalkan');
             $pdo->prepare('UPDATE disposisi SET status = \'belum\', tanggal_setuju = NULL, disetujui_oleh = \'\' WHERE id = ?')->execute([$id]);
             keluar(['ok' => true, 'surat_masuk_dihapus' => tarik_surat_masuk_otomatis($pdo, (int) $d['surat_id'])]);
 

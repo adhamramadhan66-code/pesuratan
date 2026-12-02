@@ -96,11 +96,12 @@ const KOLOM_LIST = 'id, nomor_surat, tahap, jalur, acc_keluar, tanggal_kirim, ke
 
 try {
     $pdo = db();
+    $akunIni = izin_wajib($pdo);
     $metode = $_SERVER['REQUEST_METHOD'];
 
     if ($metode === 'GET') {
         switch ($_GET['aksi'] ?? 'daftar') {
-            case 'opsi':
+            case 'opsi': izin_wajib($pdo, 'penomoran', 'surat_keluar', 'surat_masuk', 'disposisi');
                 $tahun = array_map('intval', $pdo->query('SELECT DISTINCT tahun FROM surat ORDER BY tahun DESC')->fetchAll(PDO::FETCH_COLUMN));
                 if (!in_array((int) date('Y'), $tahun, true)) array_unshift($tahun, (int) date('Y'));
                 keluar([
@@ -109,7 +110,7 @@ try {
                     'tahun' => $tahun,
                 ]);
 
-            case 'preview':
+            case 'preview': izin_wajib($pdo, 'penomoran');
                 $tgl = tanggal_valid($_GET['tanggal'] ?? '') ?? date('Y-m-d');
                 [$th, $bl] = [(int) substr($tgl, 0, 4), (int) substr($tgl, 5, 2)];
                 keluar(['nomor_urut' => nomor_berikutnya($pdo, $th, $bl), 'bulan' => $bl, 'tahun' => $th,
@@ -214,7 +215,7 @@ try {
     if (!is_array($in)) keluar(['error' => 'Data JSON tidak valid.'], 400);
 
     switch ($in['aksi'] ?? '') {
-        case 'tambah':
+        case 'tambah': izin_wajib($pdo, 'penomoran');
             [$d, $err] = baca_form($pdo, $in, true);
             if ($err) keluar(['error' => $err], 422);
             $tahun = (int) substr($d['tanggal_surat'], 0, 4);
@@ -231,14 +232,16 @@ try {
                         ->execute([$tahun, $bulan, $urut, $d['kode_tujuan'], $d['jenis_kode'], $d['unit_kode'], $nomor,
                             $d['tanggal_surat'], $d['perihal'], $d['untuk'] ?? '', $d['jenis_ttd'] ?? 'basah', $d['pejabat_ttd'] ?? '',
                             $d['pembuat_surat'] ?? '', $d['pemberi_nomor'] ?? '', $d['jalur']]);
-                    keluar(['ok' => true, 'id' => (int) $pdo->lastInsertId(), 'nomor_surat' => $nomor], 201);
+                    $baruId = (int) $pdo->lastInsertId();
+                    catat_jejak($pdo, 'k', $baruId, 'nomor', 'Nomor ' . $nomor . ' diambil, dikirim ke ' . ($d['jalur'] === 'keluar' ? 'Surat Keluar' : 'Surat Masuk (lewat Disposisi)'));
+                    keluar(['ok' => true, 'id' => $baruId, 'nomor_surat' => $nomor], 201);
                 } catch (PDOException $e) {
                     if ($e->getCode() !== '23000') throw $e;   // selain duplikat nomor -> lempar
                 }
             }
             keluar(['error' => 'Gagal mendapatkan nomor surat, silakan coba lagi.'], 409);
 
-        case 'ubah':
+        case 'ubah': izin_wajib($pdo, 'penomoran');
             $id = (int) ($in['id'] ?? 0);
             [$d, $err] = baca_form($pdo, $in, true);
             if ($err) keluar(['error' => $err], 422);
@@ -271,7 +274,7 @@ try {
             }
             keluar(['error' => 'Gagal mendapatkan nomor surat, silakan coba lagi.'], 409);
 
-        case 'tahap':
+        case 'tahap': izin_wajib($pdo, 'surat_keluar');
             // Tahap proses surat keluar: bernomor -> diperiksa -> ditandatangani -> terkirim
             $id = (int) ($in['id'] ?? 0);
             $tahap = (string) ($in['tahap'] ?? '');
@@ -285,14 +288,15 @@ try {
             $pdo->prepare('UPDATE surat SET tahap = ?, tanggal_kirim = ?, keterangan_kirim = ? WHERE id = ?')->execute([$tahap, $tgl, $ket, $id]);
             keluar(['ok' => true]);
 
-        case 'acc_keluar':
+        case 'acc_keluar': izin_wajib($pdo, 'surat_keluar');
             $id = (int) ($in['id'] ?? 0);
             $c = $pdo->prepare('UPDATE surat SET acc_keluar = ? WHERE id = ?');
             $c->execute([empty($in['nilai']) ? 0 : 1, $id]);
             if (!$c->rowCount() && !$pdo->query('SELECT 1 FROM surat WHERE id = ' . $id)->fetch()) keluar(['error' => 'Surat tidak ditemukan.'], 404);
+            if ($c->rowCount()) catat_jejak($pdo, 'k', $id, empty($in['nilai']) ? 'batal_acc' : 'acc', empty($in['nilai']) ? 'ACC Surat Keluar dibatalkan' : 'Di-ACC di Surat Keluar');
             keluar(['ok' => true]);
 
-        case 'hapus':
+        case 'hapus': izin_wajib($pdo, 'penomoran', 'surat_keluar');
             $id = (int) ($in['id'] ?? 0);
             $c = $pdo->prepare('SELECT file_arsip FROM surat WHERE id = ?');
             $c->execute([$id]);

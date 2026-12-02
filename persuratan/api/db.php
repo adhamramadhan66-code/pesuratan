@@ -12,6 +12,9 @@ const MYSQL_NAME = 'persuratan';
 const MYSQL_USER = 'root';
 const MYSQL_PASS = '';
 
+/** Menu yang bisa diatur izinnya per akun. */
+const MENU_SEMUA = ['dashboard', 'penomoran', 'disposisi', 'surat_masuk', 'surat_keluar', 'pengarsipan'];
+
 const FOLDER_ARSIP = __DIR__ . '/../data/arsip';
 
 function db(): PDO
@@ -94,6 +97,59 @@ function buat_tabel(PDO $pdo): void
         KEY idx_tanggal (tanggal_surat),
         KEY idx_arsip (status_arsip)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+
+    // Akun pengguna. peran 'utama' = pimpinan sistem (akses semua + kelola akun), 'staf' = akses sesuai kolom izin.
+    $pdo->exec(<<<'SQL'
+CREATE TABLE IF NOT EXISTS akun (
+    id        INT AUTO_INCREMENT PRIMARY KEY,
+    nama      VARCHAR(100) NOT NULL,
+    email     VARCHAR(120) NOT NULL,
+    sandi     VARCHAR(255) NOT NULL,
+    peran     VARCHAR(10)  NOT NULL DEFAULT 'staf',
+    unit_kode VARCHAR(20)  NULL,
+    izin      VARCHAR(200) NOT NULL DEFAULT '',
+    aktif     TINYINT(1)   NOT NULL DEFAULT 1,
+    dibuat    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_akun_email (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+SQL);
+    if (!(int) $pdo->query('SELECT COUNT(*) FROM akun')->fetchColumn()) {
+        // Akun utama bawaan (ganti kata sandinya lewat menu Kelola Akun).
+        $pdo->prepare('INSERT INTO akun (nama, email, sandi, peran, izin) VALUES (?,?,?,?,?)')
+            ->execute(['Admin TSU', 'admin@tsu.ac.id', password_hash('tsu12345', PASSWORD_DEFAULT), 'utama', implode(',', MENU_SEMUA)]);
+    }
+
+    // Rekam jejak surat: kejadian penting (dibuat, diteruskan, di-ACC, diarsipkan, dst.).
+    // jenis: 'k' = surat keluar/bernomor (tabel surat), 'm' = surat masuk.
+    $pdo->exec(<<<'SQL'
+CREATE TABLE IF NOT EXISTS jejak_surat (
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    jenis      CHAR(1)      NOT NULL,
+    ref_id     INT          NOT NULL,
+    aksi       VARCHAR(40)  NOT NULL,
+    keterangan VARCHAR(255) NOT NULL DEFAULT '',
+    oleh       VARCHAR(100) NOT NULL DEFAULT '',
+    waktu      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_jejak (jenis, ref_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+SQL);
+
+    // Permohonan surat keluar: diajukan unit lewat "Tambah surat" di Surat Keluar, lalu diberi nomor oleh akun Penomoran.
+    $pdo->exec(<<<'SQL'
+CREATE TABLE IF NOT EXISTS permohonan_keluar (
+    id          INT AUTO_INCREMENT PRIMARY KEY,
+    judul       VARCHAR(255) NOT NULL,
+    link_drive  VARCHAR(500) NOT NULL DEFAULT '',
+    jalur       VARCHAR(10)  NOT NULL DEFAULT 'keluar',
+    unit_tujuan VARCHAR(20)  NULL,
+    pemohon     VARCHAR(100) NOT NULL DEFAULT '',
+    unit_pemohon VARCHAR(20) NULL,
+    status      VARCHAR(12)  NOT NULL DEFAULT 'menunggu',
+    surat_id    INT NULL,
+    dibuat      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_pk_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+SQL);
 
     // Lembar disposisi: permohonan surat yang harus disetujui sebelum surat dibuat di Tambah Data.
     $pdo->exec(<<<'SQL'
@@ -200,6 +256,12 @@ SQL);
     if (!$pdo->query("SHOW COLUMNS FROM surat_masuk LIKE 'acc_masuk'")->fetch()) {
         $pdo->exec('ALTER TABLE surat_masuk ADD COLUMN acc_masuk TINYINT(1) NOT NULL DEFAULT 0');
     }
+    // Unit tujuan (inbox unit): diisi saat disposisi, dipakai Surat Masuk untuk memisahkan inbox tiap unit.
+    foreach (['disposisi', 'surat_masuk'] as $t) {
+        if (!$pdo->query("SHOW COLUMNS FROM $t LIKE 'unit_tujuan'")->fetch()) {
+            $pdo->exec("ALTER TABLE $t ADD COLUMN unit_tujuan VARCHAR(20) NULL");
+        }
+    }
     // Surat disimpan sebagai link Google Drive (bukan unggah file ke server). File unggahan lama tetap bisa dibuka.
     foreach (['surat', 'surat_masuk'] as $t) {
         if (!$pdo->query("SHOW COLUMNS FROM $t LIKE 'link_drive'")->fetch()) {
@@ -252,4 +314,57 @@ function link_drive_bersih($v): ?string
 function bulan_romawi(int $b): string
 {
     return ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][$b] ?? '';
+}
+
+
+// ---------- Sesi login & izin menu ----------
+function mulai_sesi(): void
+{
+    if (session_status() === PHP_SESSION_ACTIVE) return;
+    session_name('persuratan');
+    session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax']);
+    session_start();
+}
+
+/** Akun yang sedang login (null bila belum / akun dinonaktifkan). Izin sudah berbentuk array. */
+function akun_aktif(PDO $pdo): ?array
+{
+    mulai_sesi();
+    $id = (int) ($_SESSION['akun_id'] ?? 0);
+    if (!$id) return null;
+    $st = $pdo->prepare('SELECT a.id, a.nama, a.email, a.peran, a.unit_kode, a.izin, a.aktif, u.nama AS unit_nama
+                         FROM akun a LEFT JOIN unit u ON u.kode = a.unit_kode WHERE a.id = ?');
+    $st->execute([$id]);
+    $a = $st->fetch();
+    if (!$a || !(int) $a['aktif']) return null;
+    $a['id'] = (int) $a['id'];
+    $a['izin'] = $a['peran'] === 'utama' ? MENU_SEMUA : array_values(array_intersect(MENU_SEMUA, array_filter(explode(',', (string) $a['izin']))));
+    return $a;
+}
+
+/**
+ * Wajib login, dan (bila menu diberikan) punya izin ke salah satu menu itu. Gagal -> JSON 401/403 lalu berhenti.
+ * Mengembalikan data akun yang sedang login.
+ */
+function izin_wajib(PDO $pdo, string ...$menu): array
+{
+    $a = akun_aktif($pdo);
+    $gagal = function (int $kode, string $pesan) { http_response_code($kode); header('Content-Type: application/json; charset=utf-8'); echo json_encode(['error' => $pesan], JSON_UNESCAPED_UNICODE); exit; };
+    if (!$a) $gagal(401, 'Sesi berakhir. Silakan masuk lagi.');
+    if ($menu && !array_intersect($menu, $a['izin'])) $gagal(403, 'Akun Anda tidak punya izin untuk bagian ini.');
+    return $a;
+}
+
+/** Catat kejadian pada rekam jejak surat. $jenis: 'k' (surat bernomor) atau 'm' (surat masuk). */
+function catat_jejak(PDO $pdo, string $jenis, int $ref, string $aksi, string $ket = ''): void
+{
+    if (!$ref) return;
+    mulai_sesi();
+    $oleh = '';
+    if (!empty($_SESSION['akun_id'])) {
+        $st = $pdo->prepare('SELECT nama FROM akun WHERE id = ?'); $st->execute([(int) $_SESSION['akun_id']]);
+        $oleh = (string) ($st->fetchColumn() ?: '');
+    }
+    $pdo->prepare('INSERT INTO jejak_surat (jenis, ref_id, aksi, keterangan, oleh) VALUES (?,?,?,?,?)')
+        ->execute([$jenis, $ref, $aksi, mb_substr($ket, 0, 255), $oleh]);
 }

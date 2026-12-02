@@ -8,7 +8,7 @@
         (function () {
             try {
                 const user = JSON.parse(sessionStorage.getItem('kampuslyCurrentUser') || 'null');
-                if (!user || user.email !== 'admin@tsu.ac.id') window.location.replace('index.html');
+                if (!user) window.location.replace('index.html');
             } catch (error) {
                 window.location.replace('index.html');
             }
@@ -16,7 +16,7 @@
     </script>
     <title>Penomoran | Persuratan TSU</title>
     <link rel="stylesheet" href="style.css?v=13">
-    <link rel="stylesheet" href="surat.css?v=18">
+    <link rel="stylesheet" href="surat.css?v=20">
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script>
@@ -88,6 +88,11 @@
                 <img src="https://i.pravatar.cc/150?img=32" alt="Profil Admin TSU" class="profile-img">
             </div>
         </header>
+
+        <section class="panel" id="panelPermohonan" hidden>
+            <div class="panel-head"><div><h3>Permohonan menunggu nomor</h3><p class="panel-sub">Diajukan dari menu Surat Keluar. Klik Proses untuk mengisi form di bawah.</p></div></div>
+            <ul class="permohonan" id="listPermohonan"></ul>
+        </section>
 
         <div class="two-col" id="formPanel">
             <section class="panel">
@@ -182,9 +187,9 @@
     </button>
     <div class="toast" id="toast" role="status"></div>
 
-    <script src="app.js?v=7"></script>
+    <script src="app.js?v=8"></script>
     <script src="profil.js?v=1"></script>
-    <script src="penomoran.js?v=7x"></script>
+    <script src="penomoran.js?v=8"></script>
     <script src="mobile.js?v=1"></script>
 </body>
 </html>
