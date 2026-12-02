@@ -691,8 +691,19 @@
             showMessage('Sesi tidak dapat disimpan oleh browser. Jalankan lewat localhost atau Live Server.');
             return;
           }
-          showMessage('Login berhasil. Membuka dashboard...', 'success');
-          setTimeout(function () { window.location.replace('dashboard.html'); }, 400);
+          // Pastikan sesi benar-benar tersimpan di server sebelum membuka dashboard.
+          return fetch('api/auth.php?aksi=me', { cache: 'no-store', credentials: 'same-origin' }).then(function (res2) {
+            return res2.json().catch(function () { return null; }).then(function (d2) {
+              if (res2.ok && d2 && d2.akun) {
+                showMessage('Login berhasil. Membuka dashboard...', 'success');
+                setTimeout(function () { window.location.replace('dashboard.html'); }, 400);
+              } else {
+                try { sessionStorage.removeItem(SESSION_KEY); } catch (e2) {}
+                submitBtn.classList.remove('loading');
+                showMessage('Login benar, tetapi sesi tidak tersimpan di server (kode ' + res2.status + (d2 && d2.error ? ': ' + d2.error : '') + '). Cek MySQL & folder sesi PHP di Laragon.');
+              }
+            });
+          });
         })
         .catch(function () {
           submitBtn.classList.remove('loading');

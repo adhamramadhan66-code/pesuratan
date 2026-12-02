@@ -43,7 +43,8 @@
     if (user && $('currentUserLabel')) $('currentUserLabel').textContent = user.name || user.email;
     terapkanIzin(user);
     // Pastikan sesi di server masih berlaku dan izinnya terbaru.
-    fetch('api/auth.php?aksi=me', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).then((d) => {
+    fetch('api/auth.php?aksi=me', { cache: 'no-store', credentials: 'same-origin' }).then((r) => r.status === 401 ? null : (r.ok ? r.json() : undefined)).then((d) => {
+        if (d === undefined) return;   // galat server sementara: jangan dianggap keluar
         if (!d || !d.akun) { try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {} if (!location.pathname.endsWith('index.html')) window.location.replace('index.html'); return; }
         user = { id: d.akun.id, email: d.akun.email, name: d.akun.nama, peran: d.akun.peran, izin: d.akun.izin, unit_kode: d.akun.unit_kode };
         try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(user)); } catch (e) {}
