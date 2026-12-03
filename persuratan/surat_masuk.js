@@ -27,7 +27,7 @@
 
     function render() {
         if (!baris.length) { $('galeri').innerHTML = '<p class="galeri-kosong">Belum ada surat masuk. Surat internal muncul di sini otomatis setelah di-ACC di menu Disposisi.</p>'; return; }
-        $('galeri').innerHTML = baris.map((r) => {
+        $('galeri').innerHTML = App.tabelSurat(baris.map((r) => {
             const sudah = r.status_arsip === 'diarsipkan';
             const aksi = ['<button class="btn sm" data-ubah="' + r.id + '">Ubah</button>'];
             const acc = +r.acc_masuk === 1;
@@ -44,7 +44,7 @@
                     '<span class="badge ' + (sudah ? 'ok' : 'warn') + '">' + (sudah ? 'Diarsipkan' : 'Belum diarsipkan') + '</span>',
                 aksi: aksi.join(''),
             });
-        }).join('');
+        }));
     }
 
     document.querySelectorAll('#segArsip input').forEach((r) => r.addEventListener('change', () => { arsip = r.value; muat(); }));

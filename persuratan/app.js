@@ -136,45 +136,38 @@
         return '<span class="kartu-isi">' + IKON.file + '<small>PDF</small></span>';
     }
 
-    // Kartu seragam untuk semua halaman, gaya toko online: di galeri hanya pratinjau + nomor + perihal.
-    // Klik kartu membuka detail (status, keterangan, dan semua tombol aksi) dalam dialog.
+    // Baris tabel seragam untuk semua halaman: Nomor | Perihal & keterangan | Status | File | Aksi.
     // o: {kelas, thumb (HTML), judul, judulTeks, sub: [HTML...], status (HTML), aksi (HTML)}
+    // Tombol file memakai atribut data-* yang sama seperti sebelumnya, jadi pengendali klik halaman tetap bekerja.
     function kartuHtml(o) {
         const w = document.createElement('div');
         w.innerHTML = o.thumb || '';
-        const asli = w.firstElementChild;                       // pratinjau asli (tautan ke file / tombol unggah) dipindah ke dialog
-        const isi = asli ? asli.innerHTML : '';
-        const petunjuk = asli && asli.getAttribute('title') ? '<p class="detail-petunjuk">' + esc(asli.getAttribute('title')) + '</p>' : '';
-        const sub = o.sub || [];
-        return '<article class="kartu kartu-klik" tabindex="0" role="button" aria-label="Lihat detail ' + esc(o.judulTeks || '') + '">' +
-            '<div class="kartu-thumb tampil">' + isi + '</div>' +
-            '<div class="kartu-judul mono" title="' + esc(o.judulTeks || '') + '">' + o.judul + '</div>' +
-            (sub[0] ? '<div class="kartu-sub">' + sub[0] + '</div>' : '') +
-            '<dialog class="modal detail">' +
-                '<div class="modal-head detail-head"><h3 class="mono">' + o.judul + '</h3><span class="detail-tutup" role="button" tabindex="0" aria-label="Tutup">&times;</span></div>' +
-                '<div class="modal-body">' + (asli ? asli.outerHTML + petunjuk : '') +
-                    sub.map((s) => '<p class="detail-baris">' + s + '</p>').join('') +
-                    (o.status ? '<div class="kartu-status">' + o.status + '</div>' : '') +
-                '</div>' +
-                (o.aksi ? '<div class="modal-foot aksi">' + o.aksi + '</div>' : '') +
-            '</dialog></article>';
-    }
-    // Buka/tutup dialog detail kartu (satu pendengar untuk seluruh halaman)
-    document.addEventListener('click', (e) => {
-        const dlg = e.target.closest('dialog.detail');
-        if (dlg) {
-            if (e.target === dlg || e.target.closest('.detail-tutup') || e.target.closest('button')) dlg.close();   // tombol aksi: tutup, lalu pengendali halaman bekerja
-            return;
+        const asli = w.firstElementChild;
+        let file = '<span class="muted-kecil">-</span>';
+        if (asli) {
+            const d = asli.dataset || {};
+            const kosong = asli.classList.contains('kosong') || asli.tagName === 'DIV';
+            let label = 'Buka file';
+            if (kosong) label = 'Belum ada file';
+            else if (d.pilih !== undefined) label = 'Buka / Ganti';
+            else if (d.unggah !== undefined || d.unggahPilih !== undefined || d.unggahKe !== undefined || d.arsip !== undefined) label = 'Tempel link';
+            if (kosong) file = '<span class="badge">Belum ada file</span>';
+            else { asli.className = 'btn sm'; asli.innerHTML = label; file = asli.outerHTML; }
         }
-        const k = e.target.closest('.kartu-klik');
-        if (k && !e.target.closest('a, button')) k.querySelector('dialog.detail').showModal();
-    });
-    document.addEventListener('keydown', (e) => {
-        if (e.key !== 'Enter' && e.key !== ' ') return;
-        const t = e.target;
-        if (t.classList && t.classList.contains('detail-tutup')) { t.closest('dialog').close(); e.preventDefault(); }
-        else if (t.classList && t.classList.contains('kartu-klik')) { t.querySelector('dialog.detail').showModal(); e.preventDefault(); }
-    });
+        const sub = o.sub || [];
+        return '<tr class="' + (o.kelas === 'ok' ? 'row-ok' : o.kelas === 'bad' ? 'row-bad' : '') + '">' +
+            '<td class="no-surat" title="' + esc(o.judulTeks || '') + '">' + o.judul + '</td>' +
+            '<td>' + (sub[0] || '') + sub.slice(1).map((x) => '<span class="sub">' + x + '</span>').join('') + '</td>' +
+            '<td><div class="status-sel">' + (o.status || '') + '</div></td>' +
+            '<td>' + file + '</td>' +
+            '<td><div class="aksi">' + (o.aksi || '') + '</div></td></tr>';
+    }
+    // Bungkus baris-baris (array HTML dari kartuHtml) menjadi satu tabel.
+    function tabelSurat(baris) {
+        return '<div class="table-wrap"><table class="data-table tabel-surat"><thead><tr>' +
+            '<th>Nomor surat</th><th>Perihal &amp; keterangan</th><th>Status</th><th>File</th><th>Aksi</th>' +
+            '</tr></thead><tbody>' + baris.join('') + '</tbody></table></div>';
+    }
     // Pratinjau yang bisa diklik: membuka file bila ada, bila tidak tampil penanda "Belum ada file"
     function thumbFile(urlFile, namaFile, ada) {
         return ada
@@ -267,5 +260,5 @@
         tt = setTimeout(() => t.classList.remove('show'), 3200);
     }
 
-    window.App = { get user() { return user; }, $, esc, tglIndo, hariIni, api, toast, BULAN, IKON, thumb, cekFile, kartuHtml, thumbFile, driveId, thumbLink, thumbSurat, pilihBukaGanti, mintaLink };
+    window.App = { get user() { return user; }, $, esc, tglIndo, hariIni, api, toast, BULAN, IKON, thumb, cekFile, kartuHtml, tabelSurat, thumbFile, driveId, thumbLink, thumbSurat, pilihBukaGanti, mintaLink };
 })();

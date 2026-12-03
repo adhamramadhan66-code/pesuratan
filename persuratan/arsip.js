@@ -79,7 +79,7 @@
     }
 
     function render() {
-        $('galeri').innerHTML = baris.length ? baris.map(kartu).join('') : '<p class="galeri-kosong">Tidak ada surat yang cocok. Surat tampil di sini setelah ada link Drive dan di-ACC.</p>';
+        $('galeri').innerHTML = baris.length ? App.tabelSurat(baris.map(kartu)) : '<p class="galeri-kosong">Tidak ada surat yang cocok. Surat tampil di sini setelah ada link Drive dan di-ACC.</p>';
     }
 
     // ---------- Filter ----------

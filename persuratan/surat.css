@@ -337,3 +337,13 @@ label.cek{display:flex;gap:.5rem;align-items:center;cursor:pointer}
 .jejak li:last-child::before { background: #16a34a; }
 .jejak time { display: block; font-size: 11px; color: var(--text-muted, #667); }
 .jejak-posisi { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; background: rgba(37, 99, 235, .08); font-size: 13px; }
+
+/* Tabel surat (pengganti kartu) */
+.galeri { display: block; padding: 0 0 .5rem; }
+.galeri-kosong { padding: 2rem 1rem; }
+.tabel-surat { width: 100%; border-collapse: collapse; min-width: 760px; }
+.tabel-surat th { text-align: left; }
+.tabel-surat td .btn.sm { margin: 0; }
+.tabel-surat .aksi { flex-wrap: wrap; white-space: normal; }
+.tabel-surat .status-sel { display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; font-size: .75rem; color: var(--text-muted); }
+.tabel-surat .muted-kecil { color: var(--text-muted); }

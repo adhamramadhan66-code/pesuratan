@@ -76,7 +76,7 @@
         const pending = status === 'disetujui' ? [] :
             sumber.surat.filter(cocok).map((s) => kartuBelumUnggah('k', s)).concat(sumber.surat_masuk.filter(cocok).map((s) => kartuBelumUnggah('m', s)));
         const semua = pending.concat(baris.map(kartu));
-        $('galeri').innerHTML = semua.length ? semua.join('') : '<p class="galeri-kosong">Belum ada surat. Buat nomor surat di menu Penomoran, lalu unggah filenya di sini.</p>';
+        $('galeri').innerHTML = semua.length ? App.tabelSurat(semua) : '<p class="galeri-kosong">Belum ada surat. Buat nomor surat di menu Penomoran, lalu unggah filenya di sini.</p>';
     }
 
     document.querySelectorAll('#segStatus input').forEach((r) => r.addEventListener('change', () => { status = r.value; muat(); }));

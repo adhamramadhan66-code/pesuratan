@@ -28,7 +28,7 @@
 
     function render() {
         if (!baris.length) { $('galeri').innerHTML = '<p class="galeri-kosong">Belum ada surat keluar. Surat muncul di sini bila dipilih "Surat Keluar" di Penomoran.</p>'; return; }
-        $('galeri').innerHTML = baris.map((r) => {
+        $('galeri').innerHTML = App.tabelSurat(baris.map((r) => {
             const sudah = r.status_arsip === 'diarsipkan';
             const aksi = [];
             // Arsipkan hanya bila file surat sudah diunggah dan sudah di-ACC
@@ -45,7 +45,7 @@
                     '<span class="badge ' + (sudah ? 'ok' : 'warn') + '">' + (sudah ? 'Diarsipkan' : 'Belum diarsipkan') + '</span>',
                 aksi: aksi.join(''),
             });
-        }).join('');
+        }));
     }
 
     document.querySelectorAll('#segArsip input').forEach((r) => r.addEventListener('change', () => { arsip = r.value; muat(); }));
