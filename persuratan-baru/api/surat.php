@@ -50,30 +50,13 @@ function format_nomor(int $urut, string $tujuan, string $jenis, string $unit, in
 /** Validasi isian form Upload Surat; mengembalikan [data, pesan_error]. */
 function baca_form(PDO $pdo, array $in): array
 {
-    // Form Upload Surat hanya memakai Judul. Kolom perihal (wajib di database) diisi sama dengan judul;
-    // pada surat lama yang diubah, perihal yang sudah ada dibiarkan.
-    $d = ['judul' => teks($in['judul'] ?? ''), 'perihal' => teks($in['perihal'] ?? '')];
+    // Upload Surat hanya memakai Judul + Link Google Drive. Kolom lain (wajib di database) diisi nilai bawaan.
+    $d = ['judul' => teks($in['judul'] ?? '')];
     if ($d['judul'] === '') return [null, 'Judul surat wajib diisi.'];
-
-    // Link Google Drive wajib diisi.
     $link = link_drive_bersih($in['link_drive'] ?? '');
     if ($link === null) return [null, 'Link harus berupa tautan Google Drive (https://drive.google.com/...).'];
     if ($link === '') return [null, 'Link Google Drive wajib diisi.'];
     $d['link_drive'] = $link;
-
-    $d['tanggal_surat'] = tanggal_valid($in['tanggal_surat'] ?? '');
-    if (!$d['tanggal_surat']) return [null, 'Tanggal surat tidak valid.'];
-    $d['kode_tujuan'] = ($in['kode_tujuan'] ?? '') === 'B' ? 'B' : (($in['kode_tujuan'] ?? '') === 'A' ? 'A' : '');
-    if ($d['kode_tujuan'] === '') return [null, 'Pilih tujuan surat (internal / eksternal).'];
-
-    $d['jenis_kode'] = (string) ($in['jenis_kode'] ?? '');
-    $d['unit_kode']  = (string) ($in['unit_kode'] ?? '');
-    $c = $pdo->prepare('SELECT COUNT(*) FROM jenis_surat WHERE kode = ?');
-    $c->execute([$d['jenis_kode']]);
-    if (!$c->fetchColumn()) return [null, 'Jenis surat tidak dikenal.'];
-    $c = $pdo->prepare('SELECT COUNT(*) FROM unit WHERE kode = ?');
-    $c->execute([$d['unit_kode']]);
-    if (!$c->fetchColumn()) return [null, 'Unit pembuat surat tidak dikenal.'];
     return [$d, null];
 }
 
@@ -82,17 +65,13 @@ const KOLOM_LIST = 'id, nomor_surat, judul, tanggal_surat, perihal, kode_tujuan,
                     (SELECT j.nama FROM jenis_surat j WHERE j.kode = surat.jenis_kode) AS jenis_nama,
                     (SELECT u.nama FROM unit u WHERE u.kode = surat.unit_kode) AS unit_nama';
 
-/** Syarat pencarian bersama (halaman Data Surat dan kotak Surat terbaru): [daftar WHERE, parameter]. */
+/** Syarat pencarian bersama: kata kunci (judul) dan rentang tanggal upload (dari / sampai). */
 function syarat_cari(array $g): array
 {
     $w = []; $p = [];
-    if (($q = teks($g['q'] ?? '', 80)) !== '') {
-        $w[] = '(nomor_surat LIKE ? OR judul LIKE ? OR perihal LIKE ?)';
-        array_push($p, "%$q%", "%$q%", "%$q%");
-    }
-    if (($v = (string) ($g['jenis'] ?? '')) !== '') { $w[] = 'jenis_kode = ?'; $p[] = $v; }
-    if (($v = (string) ($g['unit'] ?? '')) !== '')  { $w[] = 'unit_kode = ?';  $p[] = $v; }
-    if (in_array($g['tujuan'] ?? '', ['A', 'B'], true)) { $w[] = 'kode_tujuan = ?'; $p[] = $g['tujuan']; }
+    if (($q = teks($g['q'] ?? '', 80)) !== '') { $w[] = '(judul LIKE ? OR link_drive LIKE ?)'; array_push($p, "%$q%", "%$q%"); }
+    if (($v = tanggal_valid($g['dari'] ?? '')) !== null && $v !== '')   { $w[] = 'tanggal_surat >= ?'; $p[] = $v; }
+    if (($v = tanggal_valid($g['sampai'] ?? '')) !== null && $v !== '') { $w[] = 'tanggal_surat <= ?'; $p[] = $v; }
     return [$w, $p];
 }
 
@@ -143,7 +122,7 @@ try {
                 // Surat terbaru pada rentang tanggal, dengan filter (dipakai kotak "Surat terbaru" di dashboard).
                 $dari   = tanggal_valid($_GET['dari'] ?? '')   ?? date('Y-m-01');
                 $sampai = tanggal_valid($_GET['sampai'] ?? '') ?? date('Y-m-t');
-                [$w, $p] = syarat_cari($_GET);
+                [$w, $p] = syarat_cari(['q' => $_GET['q'] ?? '']);
                 array_unshift($w, 'tanggal_surat BETWEEN ? AND ?');
                 array_unshift($p, $dari, $sampai);
                 $urut = ($_GET['urut'] ?? '') === 'lama' ? 'ASC' : 'DESC';
@@ -215,55 +194,32 @@ try {
         case 'tambah':
             [$d, $err] = baca_form($pdo, $in);
             if ($err) keluar(['error' => $err], 422);
-            if ($d['perihal'] === '') $d['perihal'] = $d['judul'];
-            $tahun = (int) substr($d['tanggal_surat'], 0, 4);
-            $bulan = (int) substr($d['tanggal_surat'], 5, 2);
-
-            // Ambil nomor urut berikutnya; bila bentrok (dua orang menyimpan bersamaan) coba lagi.
+            $tgl = date('Y-m-d');   // tanggal upload = hari ini
+            $tahun = (int) date('Y'); $bulan = (int) date('n');
             for ($coba = 0; $coba < 5; $coba++) {
-                $urut = nomor_berikutnya($pdo, $tahun, $bulan);
-                $nomor = format_nomor($urut, $d['kode_tujuan'], $d['jenis_kode'], $d['unit_kode'], $bulan, $tahun);
+                $urut = nomor_berikutnya($pdo, $tahun, $bulan);   // hanya untuk menjaga kunci unik tahun-bulan-urut
                 try {
                     $pdo->prepare('INSERT INTO surat (tahun, bulan, nomor_urut, kode_tujuan, jenis_kode, unit_kode, nomor_surat,
                             judul, tanggal_surat, perihal, link_drive, status_arsip)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, \'diarsipkan\')')
-                        ->execute([$tahun, $bulan, $urut, $d['kode_tujuan'], $d['jenis_kode'], $d['unit_kode'], $nomor,
-                            $d['judul'], $d['tanggal_surat'], $d['perihal'], $d['link_drive']]);
-                    keluar(['ok' => true, 'id' => (int) $pdo->lastInsertId(), 'nomor_surat' => $nomor], 201);
+                        VALUES (?, ?, ?, \'A\', \'-\', \'-\', \'\', ?, ?, ?, ?, \'diarsipkan\')')
+                        ->execute([$tahun, $bulan, $urut, $d['judul'], $tgl, $d['judul'], $d['link_drive']]);
+                    keluar(['ok' => true, 'id' => (int) $pdo->lastInsertId(), 'tanggal' => $tgl], 201);
                 } catch (PDOException $e) {
-                    if ($e->getCode() !== '23000') throw $e;   // selain duplikat nomor -> lempar
+                    if ($e->getCode() !== '23000') throw $e;
                 }
             }
-            keluar(['error' => 'Gagal mendapatkan nomor surat, silakan coba lagi.'], 409);
+            keluar(['error' => 'Gagal menyimpan surat, silakan coba lagi.'], 409);
 
         case 'ubah':
             $id = (int) ($in['id'] ?? 0);
             [$d, $err] = baca_form($pdo, $in);
             if ($err) keluar(['error' => $err], 422);
-            $c = $pdo->prepare('SELECT tahun, bulan, nomor_urut, perihal FROM surat WHERE id = ?');
+            $st = $pdo->prepare('UPDATE surat SET judul = ?, perihal = ?, link_drive = ? WHERE id = ?');
+            $st->execute([$d['judul'], $d['judul'], $d['link_drive'], $id]);
+            $c = $pdo->prepare('SELECT COUNT(*) FROM surat WHERE id = ?');
             $c->execute([$id]);
-            $lama = $c->fetch();
-            if (!$lama) keluar(['error' => 'Surat tidak ditemukan.'], 404);
-            if ($d['perihal'] === '') $d['perihal'] = $lama['perihal'] !== '' ? $lama['perihal'] : $d['judul'];
-            $tahun = (int) substr($d['tanggal_surat'], 0, 4);
-            $bulan = (int) substr($d['tanggal_surat'], 5, 2);
-            // Bulan & tahun sama -> nomor urut dipertahankan. Pindah bulan -> ambil nomor urut berikutnya di bulan baru.
-            $sama = ((int) $lama['tahun'] === $tahun && (int) $lama['bulan'] === $bulan);
-
-            for ($coba = 0; $coba < 5; $coba++) {
-                $urut = $sama ? (int) $lama['nomor_urut'] : nomor_berikutnya($pdo, $tahun, $bulan);
-                $nomor = format_nomor($urut, $d['kode_tujuan'], $d['jenis_kode'], $d['unit_kode'], $bulan, $tahun);
-                try {
-                    $pdo->prepare('UPDATE surat SET tahun = ?, bulan = ?, nomor_urut = ?, kode_tujuan = ?, jenis_kode = ?, unit_kode = ?, nomor_surat = ?,
-                            judul = ?, tanggal_surat = ?, perihal = ?, link_drive = ? WHERE id = ?')
-                        ->execute([$tahun, $bulan, $urut, $d['kode_tujuan'], $d['jenis_kode'], $d['unit_kode'], $nomor,
-                            $d['judul'], $d['tanggal_surat'], $d['perihal'], $d['link_drive'], $id]);
-                    keluar(['ok' => true, 'nomor_surat' => $nomor]);
-                } catch (PDOException $e) {
-                    if ($e->getCode() !== '23000' || $sama) throw $e;
-                }
-            }
-            keluar(['error' => 'Gagal mendapatkan nomor surat, silakan coba lagi.'], 409);
+            if (!$c->fetchColumn()) keluar(['error' => 'Surat tidak ditemukan.'], 404);
+            keluar(['ok' => true]);
 
         case 'hapus':
             $id = (int) ($in['id'] ?? 0);

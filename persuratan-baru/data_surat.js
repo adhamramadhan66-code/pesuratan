@@ -1,14 +1,16 @@
 (function () {
     'use strict';
-    const { $, esc, tglIndo, api, toast } = App;
+    const { $, esc, api, toast } = App;
     const API = 'api/surat.php';
     const BATAS = 50;
-    const FILTER = { q: 'dsQ', jenis: 'dsJenis', unit: 'dsUnit', tujuan: 'dsTujuan', tahun: 'dsTahun', urut: 'dsUrut' };
+    // Satu-satunya kategori: tanggal upload (rentang dari - sampai)
+    const FILTER = { dari: 'dsDari', sampai: 'dsSampai' };
     let baris = [], total = 0, tunggu = 0;
 
     function gambar() {
+        const ada = Object.values(FILTER).some((id) => $(id).value);
         $('dsList').innerHTML = baris.length ? baris.map(App.kartuSuratDgnHapus).join('')
-            : '<p class="galeri-kosong">' + (Object.values(FILTER).some((id) => $(id).value) ? 'Tidak ada surat yang cocok dengan filter.' : 'Belum ada surat yang diupload.') + '</p>';
+            : '<p class="galeri-kosong">' + (ada ? 'Tidak ada surat yang diupload pada rentang tanggal ini.' : 'Belum ada surat yang diupload.') + '</p>';
         $('infoJumlah').textContent = total ? 'Menampilkan ' + baris.length + ' dari ' + total + ' surat' : 'Belum ada surat';
         $('dsLagi').hidden = baris.length >= total;
     }
@@ -30,22 +32,10 @@
         }
     }
 
-    $('dsCari').addEventListener('submit', (ev) => { ev.preventDefault(); muat(false); });
-    let tm;
-    $('dsQ').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => muat(false), 300); });
-    Object.values(FILTER).filter((id) => id !== 'dsQ').forEach((id) => $(id).addEventListener('change', () => muat(false)));
+    Object.values(FILTER).forEach((id) => $(id).addEventListener('change', () => muat(false)));
     $('dsReset').addEventListener('click', () => { Object.values(FILTER).forEach((id) => { $(id).value = ''; }); muat(false); });
     $('dsLagi').addEventListener('click', () => muat(true));
 
     App.pasangKartuSurat($('dsList'), { cari: (id) => baris.find((x) => String(x.id) === id), selesai: () => muat(false) });
-
-    (async function mulai() {
-        try {
-            const o = await api(API + '?aksi=opsi');
-            $('dsJenis').insertAdjacentHTML('beforeend', o.jenis.map((x) => '<option value="' + esc(x.kode) + '">' + esc(x.nama) + '</option>').join(''));
-            $('dsUnit').insertAdjacentHTML('beforeend', o.unit.map((x) => '<option value="' + esc(x.kode) + '">' + esc(x.nama) + '</option>').join(''));
-            $('dsTahun').insertAdjacentHTML('beforeend', o.tahun.map((t) => '<option value="' + t + '">' + t + '</option>').join(''));
-        } catch (e) { /* galat ditampilkan oleh muat() */ }
-        muat(false);
-    })();
+    muat(false);
 })();

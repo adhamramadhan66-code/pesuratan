@@ -3,7 +3,7 @@
 (function () {
     'use strict';
     const { toast } = window.App || { toast: () => {} };
-    const avatar = document.querySelector('.header-right .profile-img');
+    const avatar = document.querySelector('.topnav .profile-img');
     if (!avatar) return;
 
     let email = 'admin';

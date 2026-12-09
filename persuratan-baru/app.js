@@ -242,19 +242,12 @@
 
     function buatKartu(r, dgnHapus) {
         const judul = r.judul || r.perihal || r.nomor_surat;
-        const desk = r.judul && r.perihal && r.perihal !== r.judul ? '<p class="dk-desk">' + esc(r.perihal) + '</p>' : '';
         const ada = !!+r.ada_file;
-        const internal = r.kode_tujuan === 'A';
         return '<article class="dk-card" tabindex="0" role="button" data-id="' + esc(r.id) + '" title="Klik untuk memperbesar kartu" aria-label="' + esc('Perbesar kartu surat ' + judul) + '">' +
             '<div class="dk-info">' +
-                '<div class="dk-top"><span class="dk-nomor mono">' + esc(r.nomor_surat) + '</span>' +
-                    '<span class="badge ' + (internal ? 'ok' : '') + '">' + (internal ? 'Internal' : 'Eksternal') + '</span>' +
-                '</div>' +
-                '<h3 class="dk-judul">' + esc(judul) + '</h3>' + desk +
+                '<h3 class="dk-judul">' + esc(judul) + '</h3>' +
                 '<dl class="dk-meta">' +
-                    '<div><dt>Tanggal surat</dt><dd>' + esc(tglIndo(r.tanggal_surat)) + '</dd></div>' +
-                    '<div><dt>Jenis surat</dt><dd>' + esc(r.jenis_nama || r.jenis_kode) + '</dd></div>' +
-                    '<div><dt>Unit pembuat</dt><dd>' + esc(r.unit_nama || r.unit_kode) + '</dd></div>' +
+                    '<div><dt>Tanggal upload</dt><dd>' + esc(tglIndo(r.tanggal_surat)) + '</dd></div>' +
                     '<div><dt>Link Drive</dt><dd><span class="badge ' + (ada ? 'ok' : 'warn') + '">' + (ada ? 'Tersedia' : 'Belum ada') + '</span></dd></div>' +
                 '</dl>' + (dgnHapus ? '<button type="button" class="dk-hapus" data-hapus="' + esc(r.id) + '" title="Hapus seluruh kartu ini" aria-label="' + esc('Hapus kartu surat ' + judul) + '">' + IKON_HAPUS + ' Hapus</button>' : '') +
             '</div>' +
@@ -283,16 +276,12 @@
     // Kartu diklik -> kartu membesar (pratinjau A4 besar + keterangan), lalu pilih Buka (atau Ganti link di Data Surat)
     function besarkanSurat(kartu, r, opsi) {
         const judul = r.judul || r.perihal || r.nomor_surat, url = urlSurat(r), ada = !!+r.ada_file;
-        const desk = r.judul && r.perihal && r.perihal !== r.judul ? '<p class="dk-desk">' + esc(r.perihal) + '</p>' : '';
         const d = dlgDinamis('<div class="dk-besar-isi">' +
             '<button type="button" class="dk-tutup" data-x="batal" aria-label="Tutup">&times;</button>' +
-            '<div class="dk-info"><p class="dk-nomor mono" style="margin:0">' + esc(r.nomor_surat) + '</p>' +
-                '<h3 class="dk-judul">' + esc(judul) + '</h3>' + desk +
+            '<div class="dk-info">' +
+                '<h3 class="dk-judul">' + esc(judul) + '</h3>' +
                 '<dl class="dk-meta">' +
-                    '<div><dt>Tanggal surat</dt><dd>' + esc(tglIndo(r.tanggal_surat)) + '</dd></div>' +
-                    '<div><dt>Jenis surat</dt><dd>' + esc(r.jenis_nama || r.jenis_kode) + '</dd></div>' +
-                    '<div><dt>Unit pembuat</dt><dd>' + esc(r.unit_nama || r.unit_kode) + '</dd></div>' +
-                    '<div><dt>Tujuan</dt><dd>' + (r.kode_tujuan === 'A' ? 'Internal' : 'Eksternal') + '</dd></div>' +
+                    '<div><dt>Tanggal upload</dt><dd>' + esc(tglIndo(r.tanggal_surat)) + '</dd></div>' +
                     '<div><dt>Link Drive</dt><dd><span class="badge ' + (ada ? 'ok' : 'warn') + '">' + (ada ? 'Tersedia' : 'Belum ada') + '</span></dd></div>' +
                 '</dl>' +
                 '<div class="dk-besar-aksi">' +
@@ -316,7 +305,7 @@
         if (!link) return;
         const f = new FormData();
         f.append('aksi', 'unggah'); f.append('id', r.id); f.append('link', link);
-        try { await api('api/arsip.php', f); toast('Link surat ' + r.nomor_surat + ' diganti'); if (selesai) selesai(); }
+        try { await api('api/arsip.php', f); toast('Link surat diganti'); if (selesai) selesai(); }
         catch (e) { toast(e.message, true); }
     }
 
@@ -325,8 +314,8 @@
         const judul = r.judul || r.perihal || r.nomor_surat;
         const d = dlgDinamis('<div class="modal-head"><h3>Hapus seluruh kartu ini?</h3></div>' +
             '<div class="modal-body"><p style="margin:0">Apakah Anda yakin ingin menghapus <b>seluruh kartu</b> surat ini?</p>' +
-            '<p class="mono" style="margin:.6rem 0 0">' + esc(r.nomor_surat) + '</p><p style="margin:0;font-weight:600">' + esc(judul) + '</p>' +
-            '<p class="detail-petunjuk" style="text-align:left;margin-top:.6rem">Semua data surat ini ikut terhapus, nomornya tidak dipakai lagi, dan tidak bisa dikembalikan. File di Google Drive tidak ikut terhapus.</p></div>' +
+            '<p style="margin:.6rem 0 0;font-weight:600">' + esc(judul) + '</p>' +
+            '<p class="detail-petunjuk" style="text-align:left;margin-top:.6rem">Semua data surat ini ikut terhapus, dan tidak bisa dikembalikan. File di Google Drive tidak ikut terhapus.</p></div>' +
             '<div class="modal-foot aksi"><button type="button" class="btn" data-x="batal">Tidak, batal</button>' +
             '<button type="button" class="btn danger" data-x="ya">Ya, hapus kartu</button></div>');
         d.addEventListener('click', async (e) => {
@@ -337,7 +326,7 @@
             try {
                 await api('api/surat.php', { aksi: 'hapus', id: r.id });
                 d.close();
-                toast('Kartu surat ' + r.nomor_surat + ' dihapus');
+                toast('Kartu surat dihapus');
                 if (selesai) selesai();
             } catch (err) { d.close(); toast(err.message, true); }
         });

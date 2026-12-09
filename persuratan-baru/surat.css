@@ -325,7 +325,7 @@ dialog.detail .kartu-thumb { aspect-ratio: 16 / 9; max-height: 15rem; }
 .video-sec::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 38%); }
 .video-sec .video-kosong { display: none; }
 .main-content > .header { position: relative; z-index: 3; }
-.main-content.ada-video > .jenis-sec { position: relative; z-index: 2; margin-top: max(0px, calc(var(--hero-h) - 8rem)); }
+.main-content.ada-video > .table-card { position: relative; z-index: 2; margin-top: max(0px, calc(var(--hero-h) - 8rem)); }
 .main-content.ada-video > .header .page-sub,
 .main-content.ada-video > .header h2,
 .main-content.ada-video > .header .user-label,
@@ -336,7 +336,7 @@ dialog.detail .kartu-thumb { aspect-ratio: 16 / 9; max-height: 15rem; }
 .video-sec.gagal .video-kosong { display: flex; align-items: center; justify-content: center; padding: 2.5rem 1rem; text-align: center; color: var(--text-muted); font-size: .875rem; }
 @media (max-width: 700px) {
     .main-content { --hero-h: clamp(260px, 46vh, 420px); }
-    .main-content.ada-video > .jenis-sec { margin-top: max(0px, calc(var(--hero-h) - 6rem)); }
+    .main-content.ada-video > .table-card { margin-top: max(0px, calc(var(--hero-h) - 6rem)); }
 }
 
 /* ---------- Kartu surat (Data Surat & Surat terbaru): keterangan di kiri, kertas A4 utuh di kanan ----------
@@ -452,3 +452,10 @@ dialog.dk-besar::backdrop { background: rgba(10, 25, 50, .55); backdrop-filter: 
 .sukses-batal { border: 0; background: transparent; color: #dc2626; font-size: .8rem; cursor: pointer; padding: .3rem; }
 .sukses-batal:hover { text-decoration: underline; }
 .sukses-batal[hidden], .sukses-salin[hidden] { display: none; }
+
+/* Upload Surat: satu kolom (judul + link saja) */
+.one-col { max-width: 760px; }
+.sukses-nomor { max-width: 100%; }
+/* Data Surat: filter tanggal upload */
+.tgl-filter { display: inline-flex; align-items: center; gap: .5rem; font-size: .85rem; color: var(--text-muted); }
+.tgl-filter input { background: var(--card-bg); color: var(--text-main); border: 1px solid var(--border-color); border-radius: .5rem; padding: .45rem .7rem; font: inherit; font-size: .85rem; }

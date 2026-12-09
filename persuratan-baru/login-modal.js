@@ -103,7 +103,7 @@
     });
 
     // ---------- Penjaga: tekan apa pun (kecuali tema & buka/tutup sidebar) -> minta login ----------
-    const BOLEH = '#themeToggle, #sidebarToggle, .sidebar-backdrop, #lgModal';
+    const BOLEH = '#themeToggle, .tn-burger, #lgModal';
     const BISA_DITEKAN = 'a[href], button, input, select, textarea, label, summary, [role="button"], .kartu-klik, .jenis-card';
     function perluLogin(el) {
         if (!el || !el.closest || el.closest(BOLEH)) return null;

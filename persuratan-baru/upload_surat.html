@@ -4,10 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Upload Surat | Persuratan TSU</title>
-    <link rel="stylesheet" href="style.css?v=19">
-    <link rel="stylesheet" href="surat.css?v=28">
+    <link rel="stylesheet" href="style.css?v=20">
+    <link rel="stylesheet" href="surat.css?v=29">
     <link rel="stylesheet" href="warna.css?v=1">
     <link rel="stylesheet" href="ui.css?v=2">
+    <link rel="stylesheet" href="topnav.css?v=1">
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script>
@@ -15,35 +16,9 @@
         try { document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark'; }
         catch (e) { document.documentElement.dataset.theme = 'dark'; }
     </script>
-    <script>
-        // Pindah halaman lewat menu saat sidebar terbuka: pasang kelas sebelum halaman digambar supaya sidebar langsung tampil terbuka
-        // (tanpa kedip tertutup -> terbuka). Kelas dilepas oleh mobile.js setelah keadaan sebenarnya terpasang.
-        try { if (sessionStorage.getItem('sb-nav') === '1' && window.innerWidth > 768) document.documentElement.classList.add('sb-buka'); } catch (e) { /* abaikan */ }
-    </script>
 </head>
 <body class="preload">
-    <!-- SIDEBAR -->
-    <aside class="sidebar" id="mainSidebar">
-        <div class="sidebar-top">
-            <div class="logo">
-                <img src="logo-tsu.png" alt="TSU Logo" class="logo-img">
-            </div>
-
-            <nav class="nav-menu">
-                <a href="dashboard.html" class="nav-item">
-                    <i data-lucide="layout-dashboard" class="icon"></i>
-                    <span>Dashboard</span>
-                </a>
-                <a href="upload_surat.html" class="nav-item active">
-                    <i data-lucide="upload" class="icon"></i>
-                    <span>Upload Surat</span>
-                </a>
-                <a href="data_surat.html" class="nav-item">
-                    <i data-lucide="folder-open" class="icon"></i>
-                    <span>Data Surat</span>
-                </a>
-            </nav>
-        </div>    </aside>
+    <script src="nav.js?v=1"></script>
 
     <main class="main-content">
         <header class="header">
@@ -51,58 +26,29 @@
                 <p class="page-sub">Persuratan</p>
                 <h2>Upload Surat</h2>
             </div>
-            <div class="header-right">
-                <button class="btn-icon" type="button" id="themeToggle" aria-label="Ganti tema gelap/terang" title="Ganti tema">
-                    <svg class="theme-icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-                    <svg class="theme-icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-                </button>
-                <span id="currentUserLabel" class="user-label">Tamu</span>
-                <img src="avatar-default.jpg" alt="Profil" class="profile-img">
-            </div>
         </header>
 
-        <div class="two-col" id="formPanel">
+        <div class="one-col" id="formPanel">
             <section class="panel">
                 <div class="panel-head">
                     <h3 id="formTitle">Unggah surat baru</h3>
-                    <span class="muted" style="font-size:.8125rem">Nomor surat dibuat otomatis sesuai Panduan Persuratan</span>
+                    <span class="muted" style="font-size:.8125rem">Cukup isi judul dan link Google Drive. Tanggal upload tercatat otomatis.</span>
                 </div>
                 <div class="panel-body">
                     <div class="edit-banner" id="editBanner"><i data-lucide="pencil" class="icon-small"></i>
-                        <span>Mengubah surat <b id="editBannerNo"></b>. Bila jenis, unit, atau tujuan diganti, kode di nomor surat ikut berubah. Bila bulan/tahun pada tanggal diganti, nomor urut mengikuti bulan yang baru (lihat pratinjau di kanan).</span></div>
+                        <span>Mengubah surat <b id="editBannerNo"></b>.</span></div>
 
                     <form id="suratForm" novalidate>
                         <fieldset class="form-fields" id="formFields">
                         <div class="form-grid">
                             <div class="field full">
-                                <label for="f_judul">Judul surat</label>
+                                <label for="f_judul">Judul surat <span class="wajib" title="Wajib diisi">*</span></label>
                                 <input type="text" id="f_judul" maxlength="255" placeholder="Contoh: Undangan Forum PMB dan Pengelolaan Magang" required>
-                            </div>
-                            <div class="field">
-                                <label for="f_tanggal">Tanggal surat</label>
-                                <input type="date" id="f_tanggal" required>
-                                <span class="help">Bulan &amp; tahun pada nomor mengikuti tanggal ini.</span>
-                            </div>
-                            <div class="field">
-                                <span class="lbl">Tujuan surat</span>
-                                <div class="seg" role="radiogroup" aria-label="Tujuan surat">
-                                    <label><input type="radio" name="tujuan" value="A" checked><span>A — Internal</span></label>
-                                    <label><input type="radio" name="tujuan" value="B"><span>B — Eksternal</span></label>
-                                </div>
-                                <span class="help">Internal = lingkungan Universitas Tiga Serangkai.</span>
-                            </div>
-                            <div class="field">
-                                <label for="f_jenis">Jenis surat</label>
-                                <select id="f_jenis" required></select>
-                            </div>
-                            <div class="field">
-                                <label for="f_unit">Bidang / unit / lembaga pembuat</label>
-                                <select id="f_unit" required></select>
                             </div>
                             <div class="field full">
                                 <label for="f_link">Link Google Drive <span class="wajib" title="Wajib diisi">*</span></label>
                                 <input type="text" id="f_link" inputmode="url" required maxlength="500" placeholder="https://drive.google.com/file/d/..." autocomplete="off">
-                                <span class="help">Unggah surat ke Google Drive, klik kanan &rarr; Bagikan &rarr; ubah akses menjadi &quot;Siapa saja yang memiliki link&quot;, lalu tempel link-nya di sini.</span>
+                                <span class="help">Unggah surat ke Google Drive, klik kanan &rarr; Bagikan &rarr; ubah akses menjadi &quot;Siapa saja yang memiliki link&quot;, lalu salin dan tempel linknya di sini.</span>
                             </div>
                         </div>
                         <div class="form-actions">
@@ -114,36 +60,14 @@
                     </form>
                 </div>
             </section>
-
-            <aside class="panel nomor-card">
-                <div class="panel-head"><h3>Nomor surat</h3></div>
-                <div class="panel-body">
-                    <div class="nomor-box">
-                        <div class="lbl">Pratinjau nomor</div>
-                        <div class="no mono" id="nomorPreview">...</div>
-                    </div>
-                    <ul class="nomor-parts">
-                        <li><span>Nomor urut</span><span id="nomorUrut">-</span></li>
-                        <li><span>Tujuan</span><span id="nomorTujuan">-</span></li>
-                        <li><span>Jenis</span><span id="nomorJenis">-</span></li>
-                        <li><span>Unit</span><span id="nomorUnit">-</span></li>
-                        <li><span>Bulan</span><span id="nomorBulan">-</span></li>
-                        <li><span>Tahun</span><span id="nomorTahun">-</span></li>
-                    </ul>
-                    <p class="nomor-note">Format: <span class="mono">NNN.K/JENIS/UNIT/BULAN/TAHUN</span>. Nomor urut mulai 001 di setiap awal bulan. Nomor final diberikan server saat surat diunggah.</p>
-                </div>
-            </aside>
         </div>
     </main>
 
-    <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Buka sidebar" aria-expanded="false" aria-controls="mainSidebar" title="Buka/tutup menu">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
-    </button>
     <div class="toast" id="toast" role="status"></div>
 
-    <script src="app.js?v=14"></script>
-    <script src="login-modal.js?v=3"></script>
-    <script src="profil.js?v=2"></script>
+    <script src="app.js?v=16"></script>
+    <script src="login-modal.js?v=4"></script>
+    <script src="profil.js?v=3"></script>
     <div class="sukses-lapis" id="suksesLapis" hidden role="dialog" aria-modal="true" aria-labelledby="suksesJudul">
         <div class="sukses-kartu">
             <div class="sukses-ikon" aria-hidden="true">
@@ -151,8 +75,7 @@
             </div>
             <h3 id="suksesJudul">Surat berhasil diunggah</h3>
             <p class="sukses-sub" id="suksesSub">Surat sudah tersimpan di Data Surat.</p>
-            <div class="sukses-nomor mono" id="suksesNomor"></div>
-            <button type="button" class="sukses-salin" id="btnSalin">Salin nomor</button>
+            <div class="sukses-nomor" id="suksesNomor"></div>
             <div class="sukses-aksi">
                 <a class="btn primary" href="data_surat.html" id="suksesData">Lihat di Data Surat</a>
                 <button type="button" class="btn" id="suksesTutup">Unggah surat lain</button>
@@ -160,8 +83,7 @@
             </div>
         </div>
     </div>
-    <script src="upload_surat.js?v=5"></script>
+    <script src="upload_surat.js?v=6"></script>
     <script src="ui.js?v=1"></script>
-    <script src="mobile.js?v=4"></script>
 </body>
 </html>
