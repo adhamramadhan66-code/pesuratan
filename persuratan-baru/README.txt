@@ -27,3 +27,11 @@ Dashboard (pembaruan):
   (cari di semua tanggal); hapus teks / tombol x / tekan Esc untuk kembali.
 - Surat terbaru tanpa filter. Kotak Jenis surat sudah dihapus.
 - Grafik: Hari (tanggal 1..akhir bulan, pilih bulan), Bulan (Januari-Desember tahun ini), Tahun (5 atau 10 tahun sampai sekarang).
+
+--- Struktur halaman (mengikuti contoh JDIH UNS) ---
+Beranda (dashboard.html)  : hero + cari, klasifikasi jenis surat, surat terbaru, grafik, footer.
+Data Surat (data_surat.html): filter kiri (jenis, tahun, tanggal upload), urutan, nomor halaman. Klik kartu -> Buka / Unduh (admin: Ganti link, Hapus).
+Jelajah (jelajah.html)    : tab Per jenis dan Per tahun; klik baris -> Data Surat yang sudah tersaring.
+Upload Surat              : judul + jenis surat + link Google Drive.
+Aktor: hanya admin (admin@tsu.ac.id). Tamu boleh melihat dan mengunduh semua halaman; hanya Upload Surat (serta ganti/hapus) yang meminta login.
+Daftar jenis surat: satu sumber, api/master.php -> tabel jenis_surat -> api/surat.php?aksi=opsi (dipakai semua halaman).

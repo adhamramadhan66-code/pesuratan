@@ -5,9 +5,10 @@
     'use strict';
     var ic = function (d) { return '<svg class="tn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
     var MENU = [
-        { href: 'dashboard.html', teks: 'Dashboard', ikon: '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>' },
-        { href: 'upload_surat.html', teks: 'Upload Surat', ikon: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>' },
-        { href: 'data_surat.html', teks: 'Data Surat', ikon: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>' }
+        { href: 'dashboard.html', teks: 'Beranda', ikon: '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>' },
+        { href: 'data_surat.html', teks: 'Data Surat', ikon: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>' },
+        { href: 'jelajah.html', teks: 'Jelajah', ikon: '<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>' },
+        { href: 'upload_surat.html', teks: 'Upload Surat', ikon: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>' }
     ];
     var ini = (location.pathname.split('/').pop() || 'dashboard.html').toLowerCase();
     if (ini === 'index.html') ini = 'dashboard.html';
@@ -38,6 +39,22 @@
         '<div class="tn-kanan header-right">' + kanan + '</div>' +
         '</div>';
     document.body.insertBefore(el, document.body.firstChild);
+
+    // Footer biru di akhir isi halaman (seperti JDIH): ringkasan, tautan, dan catatan
+    var pasangFooter = function () {
+        var main = document.querySelector('main.main-content'); if (!main || main.querySelector('.ft')) return;
+        var f = document.createElement('footer'); f.className = 'ft';
+        f.innerHTML =
+            '<div class="ft-in"><div class="ft-grid">' +
+            '<div class="ft-brand"><div class="ft-merk"><img src="logo-tsu.png" alt="" class="ft-logo"><div><b>Persuratan TSU</b><span>Arsip dan data surat</span></div></div>' +
+            '<p>Temukan surat dengan mudah dan cepat. Cari berdasarkan judul, jenis, atau tahun, lalu buka atau unduh langsung dari arsip Google Drive.</p></div>' +
+            '<div><h4>Tautan</h4><ul><li><a href="dashboard.html">Beranda</a></li><li><a href="data_surat.html">Data Surat</a></li><li><a href="jelajah.html">Jelajah per jenis</a></li><li><a href="jelajah.html?tab=tahun">Jelajah per tahun</a></li></ul></div>' +
+            '<div><h4>Akses</h4><p>Siapa saja dapat melihat dan mengunduh surat. Mengunggah, mengganti, dan menghapus surat hanya untuk admin.</p></div>' +
+            '</div><p class="ft-catatan">Dokumen di sini adalah salinan untuk keperluan informasi. Rujukan resmi adalah naskah asli yang ditandatangani.</p>' +
+            '<div class="ft-bawah">&copy; ' + new Date().getFullYear() + ' Persuratan TSU. Hak cipta dilindungi.</div></div>';
+        main.appendChild(f);
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pasangFooter); else pasangFooter();
 
     var burger = el.querySelector('#tnBurger');
     var tutup = function () { el.classList.remove('buka'); burger.setAttribute('aria-expanded', 'false'); burger.setAttribute('aria-label', 'Buka menu'); };

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jelajah | Persuratan TSU</title>
+    <link rel="stylesheet" href="style.css?v=20">
+    <link rel="stylesheet" href="surat.css?v=29">
+    <link rel="stylesheet" href="warna.css?v=1">
+    <link rel="stylesheet" href="ui.css?v=2">
+    <link rel="stylesheet" href="topnav.css?v=1">
+    <link rel="stylesheet" href="jdih.css?v=2">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        // Terapkan tema tersimpan sebelum halaman digambar (mencegah kedip)
+        try { document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark'; }
+        catch (e) { document.documentElement.dataset.theme = 'dark'; }
+    </script>
+</head>
+<body class="preload">
+    <script src="nav.js?v=2"></script>
+
+    <main class="main-content">
+        <header class="header">
+            <div>
+                <p class="page-sub"><a href="dashboard.html" class="krum">Beranda</a> / Jelajah</p>
+                <h2 id="jjJudul">Jelajah per jenis</h2>
+            </div>
+        </header>
+        <nav class="tab-jelajah" aria-label="Jelajah">
+            <a href="jelajah.html" id="tabJenis" class="on">Per jenis</a>
+            <a href="jelajah.html?tab=tahun" id="tabTahun">Per tahun</a>
+        </nav>
+
+        <section class="jj-panel" id="panelJenis">
+            <div class="search-box jj-saring"><i data-lucide="filter" class="icon-search"></i><input type="text" id="jjCari" placeholder="Saring jenis…" aria-label="Saring jenis" autocomplete="off"></div>
+            <div id="jjJenis"><p class="galeri-kosong">Memuat…</p></div>
+            <p class="jj-total" id="jjTotalJenis"></p>
+        </section>
+        <section class="jj-panel" id="panelTahun" hidden>
+            <div class="jj-tahun" id="jjTahun"></div>
+            <p class="jj-total" id="jjTotalTahun"></p>
+        </section>
+    </main>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script src="app.js?v=17"></script>
+    <script src="login-modal.js?v=5"></script>
+    <script src="profil.js?v=3"></script>
+    <script>
+        (function () {
+            const { $, esc, api, toast } = App;
+            const tahun = new URLSearchParams(location.search).get('tab') === 'tahun';
+            $('panelJenis').hidden = tahun; $('panelTahun').hidden = !tahun;
+            $('tabJenis').classList.toggle('on', !tahun); $('tabTahun').classList.toggle('on', tahun);
+            $('jjJudul').textContent = tahun ? 'Jelajah per tahun' : 'Jelajah per jenis';
+            document.title = (tahun ? 'Jelajah per tahun' : 'Jelajah per jenis') + ' | Persuratan TSU';
+            let jenis = [];
+            const gambarJenis = () => {
+                const k = $('jjCari').value.trim().toLowerCase();
+                const l = jenis.filter((j) => !k || j.nama.toLowerCase().includes(k) || j.kode.toLowerCase().includes(k));
+                $('jjJenis').innerHTML = l.length ? l.map((j) => '<a class="jj-baris" href="data_surat.html?jenis=' + encodeURIComponent(j.kode) + '"><span>' + esc(j.nama) + ' <small class="muted">(' + esc(j.kode) + ')</small></span><span class="jj-n">' + j.n + '</span></a>').join('')
+                    : '<p class="galeri-kosong">Tidak ada jenis yang cocok.</p>';
+            };
+            $('jjCari').addEventListener('input', gambarJenis);
+            (async function () {
+                try {
+                    const o = await api('api/surat.php?aksi=opsi');
+                    jenis = o.jenis.slice();
+                    if (o.tanpa_jenis) jenis.push({ kode: '-', nama: 'Tanpa jenis', n: o.tanpa_jenis });
+                    jenis.sort((a, b) => b.n - a.n || a.nama.localeCompare(b.nama));
+                    gambarJenis();
+                    $('jjTotalJenis').textContent = 'Total ' + o.total + ' surat.';
+                    $('jjTahun').innerHTML = o.tahun_n.length ? o.tahun_n.map((t) => '<a class="jj-th" href="data_surat.html?tahun=' + t.tahun + '"><b>' + t.tahun + '</b><span class="jj-n">' + t.n + ' surat</span></a>').join('')
+                        : '<p class="galeri-kosong">Belum ada surat.</p>';
+                    $('jjTotalTahun').textContent = 'Total ' + o.total + ' surat.';
+                } catch (e) { toast(e.message, true); $('jjJenis').innerHTML = '<p class="galeri-kosong">' + esc(e.message) + '</p>'; }
+            })();
+        })();
+    </script>
+    <script src="ui.js?v=1"></script>
+</body>
+</html>

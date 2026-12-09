@@ -240,6 +240,13 @@
         im.replaceWith(s);
     }, true);
 
+    // Alamat unduh: file Drive -> unduhan langsung; Google Docs/Sheets/Slides atau lainnya -> buka tautannya; arsip lama -> file di server
+    function unduhUrl(r) {
+        const id = r.link_drive ? driveId(r.link_drive) : '';
+        if (r.link_drive && id && /^https:\/\/drive\.google\.com\//i.test(r.link_drive)) return 'https://drive.google.com/uc?export=download&id=' + id;
+        return urlSurat(r);
+    }
+
     function buatKartu(r, dgnHapus) {
         const judul = r.judul || r.perihal || r.nomor_surat;
         const ada = !!+r.ada_file;
@@ -247,6 +254,7 @@
             '<div class="dk-info">' +
                 '<h3 class="dk-judul">' + esc(judul) + '</h3>' +
                 '<dl class="dk-meta">' +
+                    '<div><dt>Jenis</dt><dd>' + esc(r.jenis_nama || 'Tanpa jenis') + '</dd></div>' +
                     '<div><dt>Tanggal upload</dt><dd>' + esc(tglIndo(r.tanggal_surat)) + '</dd></div>' +
                     '<div><dt>Link Drive</dt><dd><span class="badge ' + (ada ? 'ok' : 'warn') + '">' + (ada ? 'Tersedia' : 'Belum ada') + '</span></dd></div>' +
                 '</dl>' + (dgnHapus ? '<button type="button" class="dk-hapus" data-hapus="' + esc(r.id) + '" title="Hapus seluruh kartu ini" aria-label="' + esc('Hapus kartu surat ' + judul) + '">' + IKON_HAPUS + ' Hapus</button>' : '') +
@@ -257,7 +265,7 @@
 
     const IKON_HAPUS = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>';
     const kartuSurat = (r) => buatKartu(r, false);          // dashboard: hanya dibuka
-    const kartuSuratDgnHapus = (r) => buatKartu(r, true);   // Data Surat: ada tombol Hapus tersendiri
+    const kartuSuratDgnHapus = (r) => buatKartu(r, !!user);   // Data Surat: tombol Hapus tersendiri, hanya untuk admin (tamu tidak melihatnya)
 
     // Pasang pendengar klik pada daftar kartu. opsi: { cari(id) -> baris data, selesai() -> muat ulang daftar }
     function pasangKartuSurat(wadah, opsi) {
@@ -281,18 +289,21 @@
             '<div class="dk-info">' +
                 '<h3 class="dk-judul">' + esc(judul) + '</h3>' +
                 '<dl class="dk-meta">' +
+                    '<div><dt>Jenis surat</dt><dd>' + esc(r.jenis_nama || 'Tanpa jenis') + '</dd></div>' +
                     '<div><dt>Tanggal upload</dt><dd>' + esc(tglIndo(r.tanggal_surat)) + '</dd></div>' +
                     '<div><dt>Link Drive</dt><dd><span class="badge ' + (ada ? 'ok' : 'warn') + '">' + (ada ? 'Tersedia' : 'Belum ada') + '</span></dd></div>' +
                 '</dl>' +
                 '<div class="dk-besar-aksi">' +
-                    (opsi.hanyaBuka ? '' : '<button type="button" class="btn" data-x="ganti">Ganti link</button>') +
+                    (opsi.hanyaBuka || !user ? '' : '<button type="button" class="btn" data-x="ganti">Ganti link</button>') +
+                    '<a class="btn" data-x="unduh"' + (url ? ' href="' + esc(unduhUrl(r)) + '" target="_blank" rel="noopener" download' : ' aria-disabled="true" tabindex="-1" style="pointer-events:none;opacity:.5"') + '>Unduh</a>' +
                     '<button type="button" class="btn primary" data-x="buka"' + (url ? '' : ' disabled title="Surat ini belum punya link Drive"') + '>Buka surat</button>' +
                 '</div></div>' +
             '<div class="dk-thumb">' + pratinjauA4(r) + '</div></div>');
         d.classList.add('dk-besar');
         d.addEventListener('click', (e) => {
-            const x = e.target.closest('button[data-x]');
+            const x = e.target.closest('[data-x]');
             if (!x || x.disabled) return;
+            if (x.dataset.x === 'unduh') { d.close(); return; }   // tautan unduh dibuka oleh browser
             d.close();
             if (x.dataset.x === 'buka') window.open(url, '_blank', 'noopener');
             else if (x.dataset.x === 'ganti') gantiSurat(r, opsi.selesai);
@@ -342,5 +353,5 @@
         tt = setTimeout(() => t.classList.remove('show'), 3200);
     }
 
-    window.App = { $, esc, tglIndo, hariIni, api, toast, BULAN, IKON, thumb, cekFile, kartuHtml, thumbFile, driveId, thumbLink, thumbSurat, pilihBukaGanti, mintaLink, kartuSurat, kartuSuratDgnHapus, pasangKartuSurat };
+    window.App = { $, esc, tglIndo, hariIni, api, toast, BULAN, IKON, thumb, cekFile, kartuHtml, thumbFile, driveId, thumbLink, thumbSurat, pilihBukaGanti, mintaLink, kartuSurat, kartuSuratDgnHapus, pasangKartuSurat, unduhUrl, admin: !!user };
 })();

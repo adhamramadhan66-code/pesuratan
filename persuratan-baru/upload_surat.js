@@ -2,7 +2,7 @@
     'use strict';
     const { $, api, toast } = App;
     const API = 'api/surat.php';
-    const el = { judul: $('f_judul'), link: $('f_link') };
+    const el = { judul: $('f_judul'), jenis: $('f_jenis'), link: $('f_link') };
     let editId = null, idBaru = 0;
 
     const bersihkanGalat = () => document.querySelectorAll('.bad').forEach((e) => e.classList.remove('bad'));
@@ -13,7 +13,7 @@
         $('btnBatal').style.display = 'none';
         $('btnSimpanTeks').textContent = 'Unggah surat';
         $('formTitle').textContent = 'Unggah surat baru';
-        el.judul.value = ''; el.link.value = '';
+        el.judul.value = ''; el.jenis.value = ''; el.link.value = '';
         bersihkanGalat();
     }
 
@@ -24,7 +24,7 @@
         $('btnBatal').style.display = '';
         $('btnSimpanTeks').textContent = 'Unggah perubahan';
         $('formTitle').textContent = 'Ubah surat';
-        el.judul.value = r.judul || r.perihal || ''; el.link.value = r.link_drive || '';
+        el.judul.value = r.judul || r.perihal || ''; el.jenis.value = r.jenis_kode || ''; el.link.value = r.link_drive || '';
         bersihkanGalat();
         $('formPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -33,6 +33,7 @@
         ev.preventDefault();
         bersihkanGalat();
         if (!el.judul.value.trim()) { el.judul.classList.add('bad'); el.judul.focus(); toast('Isi judul surat terlebih dahulu.', true); return; }
+        if (!el.jenis.value) { el.jenis.classList.add('bad'); el.jenis.focus(); toast('Pilih jenis surat terlebih dahulu.', true); return; }
         const link = el.link.value.trim();
         if (!link) { el.link.classList.add('bad'); el.link.focus(); toast('Link Google Drive wajib diisi.', true); return; }
         if (!/^https:\/\/(drive|docs)\.google\.com\//i.test(link)) {
@@ -41,7 +42,7 @@
         }
         const btn = $('btnSimpan'); btn.disabled = true;
         try {
-            const d = await api(API, { aksi: editId ? 'ubah' : 'tambah', id: editId, judul: el.judul.value, link_drive: link });
+            const d = await api(API, { aksi: editId ? 'ubah' : 'tambah', id: editId, judul: el.judul.value, jenis: el.jenis.value, link_drive: link });
             const judul = el.judul.value.trim();
             if (editId) { sukses(judul, true); return; }
             idBaru = d.id;
@@ -85,5 +86,13 @@
             try { keModeUbah((await api(API + '?aksi=detail&id=' + idUbah)).surat); }
             catch (e) { toast(e.message, true); }
         }
+    })();
+
+    // Daftar jenis surat: sama persis dengan halaman lain (api/surat.php?aksi=opsi)
+    (async function isiJenis() {
+        try {
+            const o = await api(API + '?aksi=opsi');
+            el.jenis.insertAdjacentHTML('beforeend', o.jenis.map((x) => '<option value="' + App.esc(x.kode) + '">' + App.esc(x.nama) + '</option>').join(''));
+        } catch (e) { toast(e.message, true); }
     })();
 })();

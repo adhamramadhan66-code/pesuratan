@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="warna.css?v=1">
     <link rel="stylesheet" href="ui.css?v=2">
     <link rel="stylesheet" href="topnav.css?v=1">
+    <link rel="stylesheet" href="jdih.css?v=2">
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script>
@@ -18,7 +19,7 @@
     </script>
 </head>
 <body class="preload">
-    <script src="nav.js?v=1"></script>
+    <script src="nav.js?v=2"></script>
 
     <main class="main-content">
         <header class="header">
@@ -32,7 +33,7 @@
             <section class="panel">
                 <div class="panel-head">
                     <h3 id="formTitle">Unggah surat baru</h3>
-                    <span class="muted" style="font-size:.8125rem">Cukup isi judul dan link Google Drive. Tanggal upload tercatat otomatis.</span>
+                    <span class="muted" style="font-size:.8125rem">Isi judul, jenis, dan link Google Drive. Tanggal upload tercatat otomatis.</span>
                 </div>
                 <div class="panel-body">
                     <div class="edit-banner" id="editBanner"><i data-lucide="pencil" class="icon-small"></i>
@@ -44,6 +45,11 @@
                             <div class="field full">
                                 <label for="f_judul">Judul surat <span class="wajib" title="Wajib diisi">*</span></label>
                                 <input type="text" id="f_judul" maxlength="255" placeholder="Contoh: Undangan Forum PMB dan Pengelolaan Magang" required>
+                            </div>
+                            <div class="field full">
+                                <label for="f_jenis">Jenis surat <span class="wajib" title="Wajib dipilih">*</span></label>
+                                <select id="f_jenis" required><option value="">Pilih jenis surat…</option></select>
+                                <span class="help">Daftar jenis yang sama dipakai di filter Data Surat, Beranda, dan Jelajah.</span>
                             </div>
                             <div class="field full">
                                 <label for="f_link">Link Google Drive <span class="wajib" title="Wajib diisi">*</span></label>
@@ -65,8 +71,8 @@
 
     <div class="toast" id="toast" role="status"></div>
 
-    <script src="app.js?v=16"></script>
-    <script src="login-modal.js?v=4"></script>
+    <script src="app.js?v=17"></script>
+    <script src="login-modal.js?v=5"></script>
     <script src="profil.js?v=3"></script>
     <div class="sukses-lapis" id="suksesLapis" hidden role="dialog" aria-modal="true" aria-labelledby="suksesJudul">
         <div class="sukses-kartu">
@@ -83,7 +89,7 @@
             </div>
         </div>
     </div>
-    <script src="upload_surat.js?v=6"></script>
+    <script src="upload_surat.js?v=7"></script>
     <script src="ui.js?v=1"></script>
 </body>
 </html>

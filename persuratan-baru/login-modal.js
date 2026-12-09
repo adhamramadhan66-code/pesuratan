@@ -99,16 +99,21 @@
         try { sessionStorage.setItem(SESSION_KEY, JSON.stringify({ email: DEMO_EMAIL, name: 'Admin TSU' })); }
         catch (err) { pesan('Sesi tidak dapat disimpan oleh browser. Jalankan lewat localhost.'); return; }
         go.disabled = true; pesan('Login berhasil...', true);
+        window.__lgBerhasil = true;
         setTimeout(() => { if (tujuan) window.location.href = tujuan; else window.location.reload(); }, 350);
     });
 
-    // ---------- Penjaga: tekan apa pun (kecuali tema & buka/tutup sidebar) -> minta login ----------
+    // ---------- Penjaga ----------
+    // Satu-satunya aktor adalah admin. Tamu (belum login) boleh melihat dan mengunduh semua halaman;
+    // yang dijaga hanya Upload Surat: tombol/tautan ke halaman itu dan halamannya sendiri meminta login.
+    const HALAMAN = (location.pathname.split('/').pop() || '').toLowerCase();
+    const HALAMAN_ADMIN = /^upload_surat(\.html)?$/.test(HALAMAN);
     const BOLEH = '#themeToggle, .tn-burger, #lgModal';
+    const ADMIN_SAJA = '#tnMasuk, [data-admin], a[href^="upload_surat"]';
     const BISA_DITEKAN = 'a[href], button, input, select, textarea, label, summary, [role="button"], .kartu-klik, .jenis-card';
     function perluLogin(el) {
         if (!el || !el.closest || el.closest(BOLEH)) return null;
-        const t = el.closest(BISA_DITEKAN);
-        return t || null;
+        return el.closest(HALAMAN_ADMIN ? BISA_DITEKAN : ADMIN_SAJA) || null;
     }
     document.addEventListener('click', (e) => {
         const t = perluLogin(e.target);
@@ -124,14 +129,14 @@
         e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
         buka(href);
     }, true);
-    document.addEventListener('submit', (e) => {
-        if (e.target.closest && e.target.closest('#lgModal')) return;
-        e.preventDefault(); e.stopImmediatePropagation(); buka('');
-    }, true);
-    // Navigasi papan ketik pada kartu surat (Enter/Spasi) juga dijaga
-    document.addEventListener('keydown', (e) => {
-        if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && (e.target.classList.contains('kartu-klik') || e.target.classList.contains('dk-card') || e.target.classList.contains('detail-tutup'))) {
+    if (HALAMAN_ADMIN) {
+        document.addEventListener('submit', (e) => {
+            if (e.target.closest && e.target.closest('#lgModal')) return;
             e.preventDefault(); e.stopImmediatePropagation(); buka('');
-        }
-    }, true);
+        }, true);
+        // Tamu yang membuka Upload Surat langsung diminta masuk; bila ditutup, kembali ke Dashboard.
+        dlg.addEventListener('close', () => { if (!window.__lgBerhasil) window.location.replace('dashboard.html'); });
+        const awal = () => buka('');
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', awal); else awal();
+    }
 })();

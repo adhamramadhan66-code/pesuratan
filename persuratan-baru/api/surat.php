@@ -1,7 +1,7 @@
 <?php
 /**
  * API Data Surat.
- *   GET  api/surat.php?aksi=opsi                      -> daftar jenis surat, unit, dan tahun
+ *   GET  api/surat.php?aksi=opsi                      -> daftar jenis surat (+jumlah), unit, dan tahun (+jumlah)
  *   GET  api/surat.php?aksi=preview&tanggal=Y-m-d     -> nomor urut berikutnya pada bulan itu
  *   GET  api/surat.php?aksi=daftar&q=&jenis=&unit=&tujuan=&tahun=&bulan=&urut=&limit=&offset=   (halaman Data Surat)
  *   GET  api/surat.php?aksi=detail&id=                -> satu surat (untuk form ubah)
@@ -50,9 +50,14 @@ function format_nomor(int $urut, string $tujuan, string $jenis, string $unit, in
 /** Validasi isian form Upload Surat; mengembalikan [data, pesan_error]. */
 function baca_form(PDO $pdo, array $in): array
 {
-    // Upload Surat hanya memakai Judul + Link Google Drive. Kolom lain (wajib di database) diisi nilai bawaan.
+    // Upload Surat memakai Judul + Jenis surat + Link Google Drive. Kolom lain (wajib di database) diisi nilai bawaan.
     $d = ['judul' => teks($in['judul'] ?? '')];
     if ($d['judul'] === '') return [null, 'Judul surat wajib diisi.'];
+    $d['jenis'] = teks($in['jenis'] ?? '', 10);
+    if ($d['jenis'] === '') return [null, 'Jenis surat wajib dipilih.'];
+    $ada = $pdo->prepare('SELECT COUNT(*) FROM jenis_surat WHERE kode = ?');
+    $ada->execute([$d['jenis']]);
+    if (!$ada->fetchColumn()) return [null, 'Jenis surat tidak dikenal.'];
     $link = link_drive_bersih($in['link_drive'] ?? '');
     if ($link === null) return [null, 'Link harus berupa tautan Google Drive (https://drive.google.com/...).'];
     if ($link === '') return [null, 'Link Google Drive wajib diisi.'];
@@ -70,6 +75,10 @@ function syarat_cari(array $g): array
 {
     $w = []; $p = [];
     if (($q = teks($g['q'] ?? '', 80)) !== '') { $w[] = '(judul LIKE ? OR link_drive LIKE ?)'; array_push($p, "%$q%", "%$q%"); }
+    $jenis = array_values(array_filter(array_map(fn($k) => teks($k, 10), explode(',', (string) ($g['jenis'] ?? '')))));
+    if ($jenis) { $w[] = 'jenis_kode IN (' . implode(',', array_fill(0, count($jenis), '?')) . ')'; array_push($p, ...$jenis); }
+    if ((int) ($g['tahun_dari'] ?? 0) > 0)   { $w[] = 'tahun >= ?'; $p[] = (int) $g['tahun_dari']; }
+    if ((int) ($g['tahun_sampai'] ?? 0) > 0) { $w[] = 'tahun <= ?'; $p[] = (int) $g['tahun_sampai']; }
     if (($v = tanggal_valid($g['dari'] ?? '')) !== null && $v !== '')   { $w[] = 'tanggal_surat >= ?'; $p[] = $v; }
     if (($v = tanggal_valid($g['sampai'] ?? '')) !== null && $v !== '') { $w[] = 'tanggal_surat <= ?'; $p[] = $v; }
     return [$w, $p];
@@ -84,8 +93,17 @@ try {
             case 'opsi':
                 $tahun = array_map('intval', $pdo->query('SELECT DISTINCT tahun FROM surat ORDER BY tahun DESC')->fetchAll(PDO::FETCH_COLUMN));
                 if (!in_array((int) date('Y'), $tahun, true)) array_unshift($tahun, (int) date('Y'));
+                // Satu-satunya daftar jenis surat untuk semua halaman (Upload, filter Data Surat, Beranda, Jelajah); n = jumlah surat.
+                $jenis = $pdo->query('SELECT j.kode, j.nama, COUNT(s.id) AS n FROM jenis_surat j LEFT JOIN surat s ON s.jenis_kode = j.kode GROUP BY j.kode, j.nama ORDER BY j.nama')->fetchAll();
+                foreach ($jenis as &$j) $j['n'] = (int) $j['n'];
+                unset($j);
+                $tanpa = (int) $pdo->query("SELECT COUNT(*) FROM surat WHERE jenis_kode NOT IN (SELECT kode FROM jenis_surat)")->fetchColumn();
+                $tahunN = $pdo->query('SELECT tahun, COUNT(*) AS n FROM surat GROUP BY tahun ORDER BY tahun DESC')->fetchAll();
+                foreach ($tahunN as &$t) { $t['tahun'] = (int) $t['tahun']; $t['n'] = (int) $t['n']; }
+                unset($t);
                 keluar([
-                    'jenis' => $pdo->query('SELECT kode, nama FROM jenis_surat ORDER BY nama')->fetchAll(),
+                    'jenis' => $jenis, 'tanpa_jenis' => $tanpa, 'tahun_n' => $tahunN,
+                    'total' => (int) $pdo->query('SELECT COUNT(*) FROM surat')->fetchColumn(),
                     'unit'  => $pdo->query('SELECT kode, nama FROM unit ORDER BY urutan')->fetchAll(),
                     'tahun' => $tahun,
                 ]);
@@ -201,8 +219,8 @@ try {
                 try {
                     $pdo->prepare('INSERT INTO surat (tahun, bulan, nomor_urut, kode_tujuan, jenis_kode, unit_kode, nomor_surat,
                             judul, tanggal_surat, perihal, link_drive, status_arsip)
-                        VALUES (?, ?, ?, \'A\', \'-\', \'-\', \'\', ?, ?, ?, ?, \'diarsipkan\')')
-                        ->execute([$tahun, $bulan, $urut, $d['judul'], $tgl, $d['judul'], $d['link_drive']]);
+                        VALUES (?, ?, ?, \'A\', ?, \'-\', \'\', ?, ?, ?, ?, \'diarsipkan\')')
+                        ->execute([$tahun, $bulan, $urut, $d['jenis'], $d['judul'], $tgl, $d['judul'], $d['link_drive']]);
                     keluar(['ok' => true, 'id' => (int) $pdo->lastInsertId(), 'tanggal' => $tgl], 201);
                 } catch (PDOException $e) {
                     if ($e->getCode() !== '23000') throw $e;
@@ -214,8 +232,8 @@ try {
             $id = (int) ($in['id'] ?? 0);
             [$d, $err] = baca_form($pdo, $in);
             if ($err) keluar(['error' => $err], 422);
-            $st = $pdo->prepare('UPDATE surat SET judul = ?, perihal = ?, link_drive = ? WHERE id = ?');
-            $st->execute([$d['judul'], $d['judul'], $d['link_drive'], $id]);
+            $st = $pdo->prepare('UPDATE surat SET judul = ?, perihal = ?, jenis_kode = ?, link_drive = ? WHERE id = ?');
+            $st->execute([$d['judul'], $d['judul'], $d['jenis'], $d['link_drive'], $id]);
             $c = $pdo->prepare('SELECT COUNT(*) FROM surat WHERE id = ?');
             $c->execute([$id]);
             if (!$c->fetchColumn()) keluar(['error' => 'Surat tidak ditemukan.'], 404);

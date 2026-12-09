@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="warna.css?v=1">
     <link rel="stylesheet" href="ui.css?v=2">
     <link rel="stylesheet" href="topnav.css?v=1">
+    <link rel="stylesheet" href="jdih.css?v=2">
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script>
@@ -18,37 +19,66 @@
     </script>
 </head>
 <body class="preload">
-    <script src="nav.js?v=1"></script>
+    <script src="nav.js?v=2"></script>
 
     <main class="main-content">
         <header class="header">
             <div>
-                <p class="page-sub">Persuratan</p>
+                <p class="page-sub"><a href="dashboard.html" class="krum">Beranda</a> / Data Surat</p>
                 <h2>Data Surat</h2>
             </div>
+            <div class="table-actions"><a class="btn primary sm" href="upload_surat.html" data-admin><i data-lucide="plus"></i> Upload surat</a></div>
         </header>
 
-        <div class="table-card">
-            <div class="table-header">
-                <div><h3>Surat yang sudah diupload</h3><span class="muted" id="infoJumlah" style="font-size:.8125rem">Memuat…</span></div>
-                <div class="table-actions"><a class="btn primary sm" href="upload_surat.html"><i data-lucide="plus"></i> Upload surat</a></div>
-            </div>
-            <div class="toolbar" id="filterData" style="margin-bottom:1rem">
-                <label class="tgl-filter">Tanggal upload dari <input type="date" id="dsDari" aria-label="Tanggal upload dari"></label>
-                <label class="tgl-filter">sampai <input type="date" id="dsSampai" aria-label="Tanggal upload sampai"></label>
+        <form class="ds-cari" id="dsCari" role="search">
+            <div class="search-box"><i data-lucide="search" class="icon-search"></i>
+                <input type="text" id="dsQ" placeholder="Cari judul surat…" aria-label="Cari surat" autocomplete="off"></div>
+            <button type="submit" class="btn primary">Cari</button>
+            <button type="button" class="btn ds-saring-tombol" id="dsSaringTombol">Saring</button>
+        </form>
+
+        <div class="ds-grid">
+            <aside class="ds-filter" id="dsFilter" aria-label="Saring hasil">
+                <h4>Saring hasil</h4>
+                <h5>Jenis surat</h5>
+                <div class="ds-jenis" id="dsJenis"><span class="muted" style="font-size:.85rem">Memuat…</span></div>
+                <h5>Tahun</h5>
+                <div class="ds-tahun">
+                    <select id="dsTahunDari" aria-label="Dari tahun"><option value="">Dari</option></select>
+                    <span>&ndash;</span>
+                    <select id="dsTahunSampai" aria-label="Sampai tahun"><option value="">Sampai</option></select>
+                </div>
+                <h5>Tanggal upload</h5>
+                <div class="ds-tgl">
+                    <label>Dari <input type="date" id="dsDari" aria-label="Tanggal upload dari"></label>
+                    <label>Sampai <input type="date" id="dsSampai" aria-label="Tanggal upload sampai"></label>
+                </div>
                 <button type="button" class="btn sm" id="dsReset">Reset filter</button>
-            </div>
-            <div class="dk-list" id="dsList"><p class="galeri-kosong">Memuat…</p></div>
-            <div style="text-align:center;margin-top:1rem"><button type="button" class="btn" id="dsLagi" hidden>Tampilkan lebih banyak</button></div>
+            </aside>
+
+            <section class="ds-hasil" aria-live="polite">
+                <div class="ds-atas">
+                    <span class="muted" id="infoJumlah">Memuat…</span>
+                    <div class="ds-opsi-atas">
+                        <select id="dsUrut" aria-label="Urutan"><option value="">Terbaru diunggah</option><option value="lama">Terlama diunggah</option></select>
+                        <select id="dsPerHal" aria-label="Jumlah per halaman"><option value="10">10 per halaman</option><option value="20">20 per halaman</option><option value="50">50 per halaman</option></select>
+                    </div>
+                </div>
+                <div class="dk-list" id="dsList"><p class="galeri-kosong">Memuat…</p></div>
+                <nav class="hal" id="dsHal" aria-label="Halaman" hidden>
+                    <span class="hal-info" id="dsHalInfo"></span>
+                    <div class="hal-nomor" id="dsNomor"></div>
+                </nav>
+            </section>
         </div>
     </main>
 
     <div class="toast" id="toast" role="status"></div>
 
-    <script src="app.js?v=16"></script>
-    <script src="login-modal.js?v=4"></script>
+    <script src="app.js?v=17"></script>
+    <script src="login-modal.js?v=5"></script>
     <script src="profil.js?v=3"></script>
-    <script src="data_surat.js?v=5"></script>
+    <script src="data_surat.js?v=6"></script>
     <script src="ui.js?v=1"></script>
 </body>
 </html>
