@@ -252,12 +252,17 @@ body { background: var(--bg-color); }
 .table-card .dk-list:has(.galeri-kosong), .ds-hasil .dk-list:has(.galeri-kosong) { padding: 1rem; }
 .dt-terkait .sr-meta { display: none; }
 
-/* ---------- Keterbacaan judul halaman di atas latar batik: judul & tab diletakkan di panel putih ---------- */
-.main-content:not(.ada-video) > .header { background: color-mix(in srgb, var(--card-bg) 92%, transparent); border: 1px solid var(--border-color);
-    border-radius: 1rem; padding: 1rem 1.4rem; margin-bottom: 1.25rem; box-shadow: 0 10px 26px -20px rgba(15, 58, 102, .6); }
+/* ---------- Keterbacaan judul halaman di atas latar batik: hanya blok judul yang diberi panel kecil beraksen ---------- */
+.main-content:not(.ada-video) > .header { background: none; border: 0; padding: 0; box-shadow: none; margin-bottom: 1.25rem; align-items: flex-start; }
+.main-content:not(.ada-video) > .header > div:first-child { position: relative; padding: .8rem 1.4rem .85rem 1.25rem; border-radius: .9rem;
+    background: color-mix(in srgb, var(--card-bg) 90%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 10px 26px -18px rgba(15, 58, 102, .65); overflow: hidden; }
+.main-content:not(.ada-video) > .header > div:first-child::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+    background: linear-gradient(180deg, var(--c-blue, #1e6fd0), var(--c-teal, #0e9aa7) 60%, var(--c-gold, #f2b233)); }
 :root[data-theme="light"] .main-content:not(.ada-video) > .header .page-sub { color: #3d5573; text-shadow: none; }
 :root[data-theme="light"] .main-content:not(.ada-video) > .header h2 { color: #0a2a55; text-shadow: none; }
-.tab-jelajah { background: color-mix(in srgb, var(--card-bg) 92%, transparent); border: 1px solid var(--border-color); border-radius: 1rem; padding: 0 .75rem; }
-.tab-jelajah a { color: var(--text-muted); }
-.tab-jelajah a.on { color: var(--c-blue, #1e6fd0); }
+.tab-jelajah { display: inline-flex; gap: .25rem; padding: .3rem; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--card-bg) 90%, transparent);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 10px 26px -18px rgba(15, 58, 102, .65); }
+.tab-jelajah a { margin: 0; padding: .5rem 1.25rem; border: 0; border-radius: 999px; color: var(--text-muted); }
+.tab-jelajah a.on { background: var(--c-blue, #1e6fd0); color: #fff; }
 :root[data-theme="light"] .ds-atas .muted { color: #1c3a63; text-shadow: none; font-weight: 500; }
