@@ -16,6 +16,9 @@
     var masuk = false;
     try { var u = JSON.parse(sessionStorage.getItem('kampuslyCurrentUser') || 'null'); masuk = !!(u && u.email === 'admin@tsu.ac.id'); } catch (e) {}
 
+    // Upload Surat hanya untuk admin: pengunjung tidak melihat menunya sama sekali
+    MENU = MENU.filter(function (m) { return masuk || m.href !== 'upload_surat.html'; });
+
     var links = MENU.map(function (m) {
         return '<a class="tn-link' + (m.href === ini ? ' aktif' : '') + '" href="' + m.href + '"' + (m.href === ini ? ' aria-current="page"' : '') + '>' + ic(m.ikon) + '<span>' + m.teks + '</span></a>';
     }).join('');
@@ -49,7 +52,7 @@
             '<div class="ft-brand"><div class="ft-merk"><img src="logo-tsu.png" alt="" class="ft-logo"><div><b>Persuratan TSU</b><span>Arsip dan data surat</span></div></div>' +
             '<p>Temukan surat dengan mudah dan cepat. Cari berdasarkan judul, jenis, atau tahun, lalu buka atau unduh langsung dari arsip Google Drive.</p></div>' +
             '<div><h4>Tautan</h4><ul><li><a href="dashboard.html">Beranda</a></li><li><a href="data_surat.html">Data Surat</a></li><li><a href="jelajah.html">Jelajah per jenis</a></li><li><a href="jelajah.html?tab=tahun">Jelajah per tahun</a></li></ul></div>' +
-            '<div><h4>Akses</h4><p>Siapa saja dapat melihat dan mengunduh surat. Mengunggah, mengganti, dan menghapus surat hanya untuk admin.</p></div>' +
+            '<div><h4>Akses</h4><p>Siapa saja dapat melihat dan mengunduh surat. Mengunggah, mengganti, dan menghapus surat hanya dapat dilakukan admin.</p></div>' +
             '</div><p class="ft-catatan">Dokumen di sini adalah salinan untuk keperluan informasi. Rujukan resmi adalah naskah asli yang ditandatangani.</p>' +
             '<div class="ft-bawah">&copy; ' + new Date().getFullYear() + ' Persuratan TSU. Hak cipta dilindungi.</div></div>';
         main.appendChild(f);

@@ -129,6 +129,9 @@
         e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
         buka(href);
     }, true);
+    // Elemen khusus admin (mis. tombol "Upload surat") tidak ditampilkan ke pengunjung
+    const sembunyikan = () => document.querySelectorAll('[data-admin]').forEach((x) => x.remove());
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sembunyikan); else sembunyikan();
     if (HALAMAN_ADMIN) {
         document.addEventListener('submit', (e) => {
             if (e.target.closest && e.target.closest('#lgModal')) return;
