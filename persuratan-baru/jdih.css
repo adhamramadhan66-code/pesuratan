@@ -188,8 +188,11 @@ body { background: var(--bg-color); }
 :root[data-theme="light"] .main-content > .header .page-sub, :root[data-theme="light"] .ds-atas .muted, :root[data-theme="light"] .sec-kepala h3 { color: #0a2a55; text-shadow: 0 0 10px rgba(255, 255, 255, .9); }
 :root[data-theme="light"] .krum { color: #0b4fa8; font-weight: 600; }
 
-/* Video hero: kotak penuh tanpa transisi transparan; berhenti tepat di atas "Klasifikasi surat". Batik latar mulai dari situ. */
-.main-content.ada-video > .video-sec:not(.gagal) { height: calc(var(--hero-h) - 1rem); -webkit-mask-image: none; mask-image: none; }
-.main-content.ada-video > .hero-jdih { margin-bottom: 0; }
-.main-content.ada-video > .klas, .main-content.ada-video > .table-card { margin-top: 1.5rem; }
-@media (max-width: 760px) { .main-content.ada-video > .video-sec:not(.gagal) { height: calc(var(--hero-h) - 2rem); } }
+/* Video hero: membentang sampai di bawah kartu Klasifikasi surat (tinggi diatur skrip di dashboard.html lewat --video-h),
+   lalu memudar halus ke batik di bawahnya. Kartu tetap tajam karena berada di atas video. */
+.main-content.ada-video > .video-sec:not(.gagal) { height: var(--video-h, calc(var(--hero-h) + 13rem));
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, .55) 78%, transparent 100%);
+            mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, .55) 78%, transparent 100%); }
+.main-content.ada-video > .hero-jdih { margin-bottom: 1.5rem; }
+.main-content.ada-video > .klas { margin-top: 0; }
+.main-content.ada-video > .klas .sec-kepala h3, .main-content.ada-video > .klas .sec-kepala a { color: #fff; text-shadow: 0 1px 12px rgba(0, 0, 0, .75); }
