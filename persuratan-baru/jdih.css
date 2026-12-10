@@ -187,3 +187,8 @@ body { background: var(--bg-color); }
 /* Teks langsung di atas batik (terang) dibuat lebih tegas agar terbaca */
 :root[data-theme="light"] .main-content > .header .page-sub, :root[data-theme="light"] .ds-atas .muted, :root[data-theme="light"] .sec-kepala h3 { color: #0a2a55; text-shadow: 0 0 10px rgba(255, 255, 255, .9); }
 :root[data-theme="light"] .krum { color: #0b4fa8; font-weight: 600; }
+
+/* Video: tetap jelas sampai hampir bawah, memudar tipis di ujung saja (agar batik tidak menutupi video) */
+.video-sec:not(.gagal) {
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 80%, rgba(0, 0, 0, .35) 93%, transparent 100%);
+            mask-image: linear-gradient(to bottom, #000 0%, #000 80%, rgba(0, 0, 0, .35) 93%, transparent 100%); }
