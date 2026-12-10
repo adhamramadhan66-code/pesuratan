@@ -321,7 +321,7 @@ dialog.detail .kartu-thumb { aspect-ratio: 16 / 9; max-height: 15rem; }
 .video-sec { position: absolute; top: 0; left: 0; right: 0; height: var(--hero-h); z-index: 0; overflow: hidden; background: transparent; pointer-events: none;
     -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 38%, rgba(0,0,0,.55) 66%, transparent 97%);
             mask-image: linear-gradient(to bottom, #000 0%, #000 38%, rgba(0,0,0,.55) 66%, transparent 97%); }
-.video-sec video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.video-sec video, .video-sec img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .video-sec::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 38%); }
 .video-sec .video-kosong { display: none; }
 .main-content > .header { position: relative; z-index: 3; }

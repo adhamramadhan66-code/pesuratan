@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Beranda | Persuratan TSU</title>
     <link rel="stylesheet" href="style.css?v=20">
-    <link rel="stylesheet" href="surat.css?v=29">
+    <link rel="stylesheet" href="surat.css?v=29b">
     <link rel="stylesheet" href="warna.css?v=1">
     <link rel="stylesheet" href="ui.css?v=2">
     <link rel="stylesheet" href="topnav.css?v=1">
-    <link rel="stylesheet" href="jdih.css?v=10">
+    <link rel="stylesheet" href="jdih.css?v=11">
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script>
@@ -35,18 +35,15 @@
             <div class="hero-chips" id="heroChips" hidden><span>Telusuri jenis:</span></div>
         </header>
 
-        <!-- VIDEO (di atas dashboard). File: "vidssave.com MINI COMPRO TSU 1080P.mp4" di folder ini. -->
+        <!-- FOTO latar hero (foto-gedung-tsu.jpg) -->
         <section class="hasil-cari" id="hasilCari" hidden aria-live="polite">
             <div class="table-header"><div><h3>Hasil pencarian</h3><span class="muted" id="hasilInfo" style="font-size:.8125rem"></span></div></div>
             <div class="dk-list" id="hasilList"></div>
             <div class="hasil-lagi"><button type="button" class="btn" id="hasilLagi" hidden>Tampilkan lebih banyak</button></div>
         </section>
 
-        <section class="video-sec" id="videoSec" aria-label="Video profil TSU">
-            <video id="heroVideo" autoplay loop muted playsinline disablepictureinpicture preload="auto" tabindex="-1">
-                <source src="vidssave.com%20MINI%20COMPRO%20TSU%201080P.mp4" type="video/mp4">
-            </video>
-            <div class="video-kosong">Video belum tersedia. Taruh file <b>&nbsp;vidssave.com MINI COMPRO TSU 1080P.mp4&nbsp;</b> di folder ini.</div>
+        <section class="video-sec" id="videoSec" aria-label="Foto gedung TSU">
+            <img src="foto-gedung-tsu.jpg" alt="Gedung Tima Sriwijaya University" id="heroVideo">
         </section>
 
         <!-- KLASIFIKASI SURAT (jenis dengan surat terbanyak) -->
@@ -85,23 +82,6 @@
 
     <div class="toast" id="toast" role="status"></div>
 
-    <script>
-        // Video hero: jalan otomatis (tanpa suara), berulang. Bila file tidak ada, tampil keterangan.
-        (function () {
-            const sec = document.getElementById('videoSec');
-            const main = document.querySelector('main.main-content');
-            const v = document.getElementById('heroVideo');
-            v.muted = true; v.defaultMuted = true; v.setAttribute('muted', '');
-            sec.querySelector('source').addEventListener('error', () => { sec.classList.add('gagal'); main.classList.remove('ada-video'); });
-            const mulai = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
-            mulai();
-            v.addEventListener('canplay', mulai);
-            // Bila browser menahan autoplay, mulai pada interaksi pertama (klik/sentuh/gulir/tombol)
-            ['pointerdown', 'touchstart', 'keydown', 'wheel'].forEach(ev =>
-                window.addEventListener(ev, () => { if (v.paused) mulai(); }, { once: true, passive: true, capture: true }));
-            document.addEventListener('visibilitychange', () => { if (!document.hidden && v.paused) mulai(); });
-        })();
-    </script>
     <script src="app.js?v=17"></script>
     <script src="login-modal.js?v=6"></script>
     <script src="profil.js?v=3"></script>
