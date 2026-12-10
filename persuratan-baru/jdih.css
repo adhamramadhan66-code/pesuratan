@@ -251,3 +251,13 @@ body { background: var(--bg-color); }
 .ds-hasil .dk-list, .table-card .dk-list { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 1rem; padding: .35rem 1.25rem; }
 .table-card .dk-list:has(.galeri-kosong), .ds-hasil .dk-list:has(.galeri-kosong) { padding: 1rem; }
 .dt-terkait .sr-meta { display: none; }
+
+/* ---------- Keterbacaan judul halaman di atas latar batik: judul & tab diletakkan di panel putih ---------- */
+.main-content:not(.ada-video) > .header { background: color-mix(in srgb, var(--card-bg) 92%, transparent); border: 1px solid var(--border-color);
+    border-radius: 1rem; padding: 1rem 1.4rem; margin-bottom: 1.25rem; box-shadow: 0 10px 26px -20px rgba(15, 58, 102, .6); }
+:root[data-theme="light"] .main-content:not(.ada-video) > .header .page-sub { color: #3d5573; text-shadow: none; }
+:root[data-theme="light"] .main-content:not(.ada-video) > .header h2 { color: #0a2a55; text-shadow: none; }
+.tab-jelajah { background: color-mix(in srgb, var(--card-bg) 92%, transparent); border: 1px solid var(--border-color); border-radius: 1rem; padding: 0 .75rem; }
+.tab-jelajah a { color: var(--text-muted); }
+.tab-jelajah a.on { color: var(--c-blue, #1e6fd0); }
+:root[data-theme="light"] .ds-atas .muted { color: #1c3a63; text-shadow: none; font-weight: 500; }
