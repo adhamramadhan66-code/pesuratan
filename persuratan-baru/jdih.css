@@ -141,3 +141,44 @@
 .ds-atas select:focus, .ds-tahun select:focus, .ds-filter input[type="date"]:focus { border-color: var(--c-blue, #1e6fd0); box-shadow: 0 0 0 3px var(--ring, rgba(30,111,208,.16)); }
 .ds-cari .btn { padding: .7rem 1.4rem; }
 @media (max-width: 700px) { .hero-jdih .cari-atas { order: 0; flex: 0 0 auto; width: 100%; margin: .35rem 0 0; } }
+
+/* =====================================================================
+   BATIK: bilah atas bermotif paisley (sama dengan sidebar lama) dan latar halaman
+   memakai motif yang sama tetapi dikaburkan (blur) agar perhatian tetap ke isi.
+   ===================================================================== */
+.topnav { background-color: #0a2a55; border-bottom: 0;
+    background-image: linear-gradient(180deg, rgba(4, 18, 44, .34) 0%, rgba(4, 18, 44, .55) 100%), url("sidebar-bg.jpg");
+    background-size: cover; background-position: center; box-shadow: 0 8px 24px -14px rgba(4, 18, 44, .8); }
+.topnav::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--strip-grad, linear-gradient(90deg, #1e6fd0, #0e9aa7, #f2b233)); }
+.topnav .tn-logo { filter: brightness(0) invert(1); }
+.topnav .tn-nama { color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, .45); }
+.topnav .tn-brand { color: #fff; }
+.topnav .tn-link { color: #e3eefc; }
+.topnav .tn-link:hover { background: rgba(255, 255, 255, .16); color: #fff; }
+.topnav .tn-link.aktif, :root:not([data-theme="light"]) .topnav .tn-link.aktif { background: rgba(255, 255, 255, .24); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); }
+.topnav .tn-masuk { border-color: rgba(255, 255, 255, .85); color: #fff; }
+.topnav .tn-masuk:hover { background: #fff; color: #0a2a55; }
+.topnav .user-label { color: #fff; }
+.topnav .tn-tema, .topnav .btn-icon { color: #fff; border-color: rgba(255, 255, 255, .45); background: rgba(255, 255, 255, .1); }
+.topnav .tn-tema:hover { background: rgba(255, 255, 255, .22); }
+.topnav .tn-burger { border-color: rgba(255, 255, 255, .55); }
+.topnav .tn-burger span { background: #fff; }
+
+/* Latar halaman: motif batik buram, ditutup lapisan tipis supaya kartu dan teks tetap jelas */
+body::before { content: ""; position: fixed; inset: -40px; z-index: 0; pointer-events: none;
+    background-image: linear-gradient(180deg, rgba(236, 244, 255, .52), rgba(222, 235, 252, .62)), url("sidebar-bg.jpg");
+    background-size: cover; background-position: center; filter: blur(9px) saturate(1.15); }
+:root:not([data-theme="light"]) body::before {
+    background-image: linear-gradient(180deg, rgba(7, 14, 28, .58), rgba(7, 14, 28, .72)), url("sidebar-bg.jpg"); }
+.topnav { z-index: 50; }
+.main-content { position: relative; z-index: 1; }
+
+@media (max-width: 820px) {
+    .topnav .tn-link { color: var(--text-muted); }
+    .topnav .tn-link:hover { background: var(--surface-3); color: var(--text-main); }
+    .topnav .tn-link.aktif, :root:not([data-theme="light"]) .topnav .tn-link.aktif { background: #dbeafe; color: #1d4ed8; box-shadow: none; }
+    :root:not([data-theme="light"]) .topnav .tn-link.aktif { background: rgba(59, 130, 246, .2); color: #93c5fd; }
+}
+/* Isi halaman transparan agar latar batik buram di belakangnya terlihat */
+.main-content, :root:not([data-theme="light"]) .main-content { background: transparent !important; }
+body { background: var(--bg-color); }
