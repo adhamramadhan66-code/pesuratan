@@ -30,7 +30,7 @@
         $('dtSub').textContent = (r.jenis_nama || 'Surat') + ' · Diunggah ' + tglIndo(r.tanggal_surat);
         const b = $('dtBadge'); b.className = 'sr-st dt-badge ' + (berlaku ? 'berlaku' : 'tidak'); b.textContent = berlaku ? 'Masih berlaku' : 'Tidak berlaku';
         $('dtStatusTeks').textContent = berlaku ? 'Surat ini masih berlaku. Belum ada pencabutan atau penggantian yang dicatat admin.' : 'Surat ini sudah dinyatakan tidak berlaku oleh admin. Gunakan hanya sebagai arsip.';
-        $('dtToggle').textContent = berlaku ? 'Tandai tidak berlaku' : 'Tandai masih berlaku';
+        if ($('dtToggle')) $('dtToggle').textContent = berlaku ? 'Tandai tidak berlaku' : 'Tandai masih berlaku';
 
         ['dtUnduh', 'dtUnduh2'].forEach((i) => { $(i).href = t.unduh || '#'; if (!t.unduh) $(i).setAttribute('aria-disabled', 'true'); });
         $('dtBuka').href = r.link_drive || t.pratinjau || '#';
@@ -46,7 +46,7 @@
         $('dtInput').textContent = 'Diunggah ' + tglIndo(r.tanggal_surat);
         $('dtUbah').href = 'upload_surat.html?ubah=' + r.id;
         $('dtHero').hidden = false; $('dtIsi').hidden = false; $('dtPesan').hidden = true;
-        if (App.admin) { $('dtAdmin').hidden = false; $('dtUbah').hidden = false; $('dtHapus').hidden = false; }
+        if (App.admin) { ['dtAdmin', 'dtUbah', 'dtHapus'].forEach((i) => { if ($(i)) $(i).hidden = false; }); }
         if (window.lucide) lucide.createIcons();
     }
 
@@ -64,12 +64,12 @@
         try { await navigator.clipboard.writeText(location.href); toast('Tautan surat disalin'); }
         catch (e) { toast('Tidak bisa menyalin otomatis. Salin dari bilah alamat.', true); }
     });
-    $('dtToggle').addEventListener('click', async () => {
+    if ($('dtToggle')) $('dtToggle').addEventListener('click', async () => {
         const baru = +r.status_berlaku === 0;   // yang tidak berlaku -> berlaku, dan sebaliknya
         try { await api(API, { aksi: 'status', id: r.id, berlaku: baru }); r.status_berlaku = baru ? 1 : 0; tampil(); toast(baru ? 'Surat ditandai masih berlaku' : 'Surat ditandai tidak berlaku'); }
         catch (e) { toast(e.message, true); }
     });
-    $('dtHapus').addEventListener('click', async () => {
+    if ($('dtHapus')) $('dtHapus').addEventListener('click', async () => {
         if (!confirm('Hapus surat "' + (r.judul || '') + '"? File di Google Drive tidak ikut terhapus.')) return;
         try { await api(API, { aksi: 'hapus', id: r.id }); location.href = 'data_surat.html'; }
         catch (e) { toast(e.message, true); }
