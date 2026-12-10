@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="warna.css?v=1">
     <link rel="stylesheet" href="ui.css?v=2">
     <link rel="stylesheet" href="topnav.css?v=1">
-    <link rel="stylesheet" href="jdih.css?v=11">
+    <link rel="stylesheet" href="jdih.css?v=12">
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script>
@@ -111,11 +111,11 @@
             }
             const pct = (n, t) => (t ? Math.round((n / t) * 100) : 0) + '%';
 
-            // Video menutupi hero sampai tepat di bawah kartu Klasifikasi (tingginya mengikuti isi halaman)
+            // Video menutupi hero sampai tulisan "Klasifikasi surat" (tingginya mengikuti isi halaman)
             (function aturVideo() {
                 const main = document.querySelector('.main-content'), klas = $('klasSec');
                 if (!main || !klas) return;
-                const atur = () => { main.style.setProperty('--video-h', (klas.offsetTop + klas.offsetHeight + 24) + 'px'); };
+                const atur = () => { const kep = klas.querySelector('.sec-kepala') || klas; main.style.setProperty('--video-h', (klas.offsetTop + kep.offsetTop + kep.offsetHeight + 12) + 'px'); };
                 atur();
                 if (window.ResizeObserver) { const ro = new ResizeObserver(atur); ro.observe(klas); ro.observe(main); }
                 window.addEventListener('resize', atur);
