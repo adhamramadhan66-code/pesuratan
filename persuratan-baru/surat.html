@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Surat | Persuratan TSU</title>
+    <link rel="stylesheet" href="style.css?v=20">
+    <link rel="stylesheet" href="surat.css?v=29">
+    <link rel="stylesheet" href="warna.css?v=1">
+    <link rel="stylesheet" href="ui.css?v=2">
+    <link rel="stylesheet" href="topnav.css?v=1">
+    <link rel="stylesheet" href="jdih.css?v=12">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        // Terapkan tema tersimpan sebelum halaman digambar (mencegah kedip)
+        try { document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark'; }
+        catch (e) { document.documentElement.dataset.theme = 'dark'; }
+    </script>
+</head>
+<body class="preload">
+    <script src="nav.js?v=4"></script>
+
+    <main class="main-content">
+        <section class="dt-hero" id="dtHero" hidden>
+            <nav class="dt-krum" aria-label="Jejak halaman"><a href="dashboard.html">Beranda</a> / <a href="data_surat.html">Data Surat</a> / <span id="dtKrumJenis">Surat</span></nav>
+            <span class="sr-st berlaku dt-badge" id="dtBadge">Masih berlaku</span>
+            <p class="dt-sub" id="dtSub"></p>
+            <h1 id="dtJudul"></h1>
+            <div class="dt-aksi">
+                <a class="btn kuning" id="dtUnduh" href="#" target="_blank" rel="noopener"><i data-lucide="file-down"></i> Unduh PDF</a>
+                <a class="btn putih" id="dtBuka" href="#" target="_blank" rel="noopener">Buka di Drive</a>
+                <button type="button" class="btn putih" id="dtSalin">Salin tautan</button>
+                <a class="btn putih" id="dtUbah" href="#" hidden>Ubah</a>
+                <button type="button" class="btn putih bahaya" id="dtHapus" hidden>Hapus</button>
+            </div>
+        </section>
+        <p class="galeri-kosong" id="dtPesan">Memuat…</p>
+
+        <div class="dt-grid" id="dtIsi" hidden>
+            <div class="dt-kiri">
+                <section class="dt-kartu"><h3>Materi pokok</h3><p id="dtMateri" class="dt-materi"></p></section>
+                <section class="dt-kartu"><h3>Metadata</h3>
+                    <table class="dt-meta"><tbody id="dtMeta"></tbody></table>
+                    <p class="muted dt-input" id="dtInput"></p>
+                </section>
+                <section class="dt-kartu"><div class="dt-kepala"><h3>Pratinjau dokumen</h3><a class="btn sm" id="dtBukaTab" href="#" target="_blank" rel="noopener">Buka di tab baru</a></div>
+                    <div class="dt-pratinjau"><iframe id="dtFrame" title="Pratinjau surat" loading="lazy" referrerpolicy="no-referrer" allow="autoplay"></iframe></div>
+                    <p class="muted dt-input">Pratinjau tidak tampil? Pastikan akses file di Google Drive &quot;Siapa saja yang memiliki link&quot;, lalu <a id="dtUnduh2" href="#" target="_blank" rel="noopener">unduh dokumen</a>.</p>
+                </section>
+            </div>
+            <aside class="dt-kanan">
+                <section class="dt-kartu"><h3>Status surat</h3>
+                    <p id="dtStatusTeks" class="dt-materi"></p>
+                    <div class="dt-admin" id="dtAdmin" data-admin hidden>
+                        <p class="muted">Hanya admin yang dapat mengubah status.</p>
+                        <button type="button" class="btn primary sm" id="dtToggle">Tandai tidak berlaku</button>
+                    </div>
+                </section>
+                <section class="dt-kartu"><h3>Surat terkait</h3><div id="dtTerkait" class="dt-terkait"></div></section>
+            </aside>
+        </div>
+    </main>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script src="app.js?v=18"></script>
+    <script src="login-modal.js?v=6"></script>
+    <script src="profil.js?v=3"></script>
+    <script src="surat.js?v=1"></script>
+    <script src="ui.js?v=1"></script>
+</body>
+</html>

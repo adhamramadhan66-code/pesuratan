@@ -8,7 +8,7 @@
     const dipilih = new Set((URL_AWAL.get('jenis') || '').split(',').filter(Boolean));
 
     const perHal = () => parseInt($('dsPerHal').value, 10) || 10;
-    const adaFilter = () => dipilih.size || $('dsQ').value.trim() || $('dsTahunDari').value || $('dsTahunSampai').value || Object.values(FILTER_TGL).some((id) => $(id).value);
+    const adaFilter = () => dipilih.size || $('dsQ').value.trim() || $('dsStatus').value || $('dsTahunDari').value || $('dsTahunSampai').value || Object.values(FILTER_TGL).some((id) => $(id).value);
 
     function gambar() {
         $('dsList').innerHTML = baris.length ? baris.map(App.kartuSuratDgnHapus).join('')
@@ -44,6 +44,7 @@
         if ($('dsTahunDari').value) p.set('tahun_dari', $('dsTahunDari').value);
         if ($('dsTahunSampai').value) p.set('tahun_sampai', $('dsTahunSampai').value);
         if ($('dsUrut').value) p.set('urut', $('dsUrut').value);
+        if ($('dsStatus').value) p.set('status', $('dsStatus').value);
         Object.entries(FILTER_TGL).forEach(([k, id]) => { const v = $(id).value.trim(); if (v) p.set(k, v); });
         try {
             const d = await api(API + '?' + p);
@@ -63,10 +64,10 @@
     $('dsCari').addEventListener('submit', (ev) => { ev.preventDefault(); dariAwal(); });
     let tm;
     $('dsQ').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(dariAwal, 300); });
-    ['dsTahunDari', 'dsTahunSampai', 'dsUrut', 'dsPerHal', 'dsDari', 'dsSampai'].forEach((id) => $(id).addEventListener('change', dariAwal));
+    ['dsStatus', 'dsTahunDari', 'dsTahunSampai', 'dsUrut', 'dsPerHal', 'dsDari', 'dsSampai'].forEach((id) => $(id).addEventListener('change', dariAwal));
     $('dsReset').addEventListener('click', () => {
         dipilih.clear(); document.querySelectorAll('#dsJenis input').forEach((c) => { c.checked = false; });
-        ['dsQ', 'dsTahunDari', 'dsTahunSampai', 'dsDari', 'dsSampai'].forEach((id) => { $(id).value = ''; });
+        ['dsQ', 'dsStatus', 'dsTahunDari', 'dsTahunSampai', 'dsDari', 'dsSampai'].forEach((id) => { $(id).value = ''; });
         dariAwal();
     });
     $('dsJenis').addEventListener('change', (e) => {

@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="warna.css?v=1">
     <link rel="stylesheet" href="ui.css?v=2">
     <link rel="stylesheet" href="topnav.css?v=1">
-    <link rel="stylesheet" href="jdih.css?v=10">
+    <link rel="stylesheet" href="jdih.css?v=12">
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script>
@@ -19,7 +19,7 @@
     </script>
 </head>
 <body class="preload">
-    <script src="nav.js?v=3"></script>
+    <script src="nav.js?v=4"></script>
 
     <main class="main-content">
         <header class="header">
@@ -42,6 +42,8 @@
                 <h4>Saring hasil</h4>
                 <h5>Jenis surat</h5>
                 <div class="ds-jenis" id="dsJenis"><span class="muted" style="font-size:.85rem">Memuat…</span></div>
+                <h5>Status</h5>
+                <select id="dsStatus" aria-label="Status berlaku"><option value="">Semua</option><option value="berlaku">Masih berlaku</option><option value="tidak">Tidak berlaku</option></select>
                 <h5>Tahun</h5>
                 <div class="ds-tahun">
                     <select id="dsTahunDari" aria-label="Dari tahun"><option value="">Dari</option></select>
@@ -75,7 +77,7 @@
 
     <div class="toast" id="toast" role="status"></div>
 
-    <script src="app.js?v=17"></script>
+    <script src="app.js?v=18"></script>
     <script src="login-modal.js?v=6"></script>
     <script src="profil.js?v=3"></script>
     <script src="data_surat.js?v=6"></script>

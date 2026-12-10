@@ -6,8 +6,9 @@
  *   GET  api/surat.php?aksi=daftar&q=&jenis=&unit=&tujuan=&tahun=&bulan=&urut=&limit=&offset=   (halaman Data Surat)
  *   GET  api/surat.php?aksi=detail&id=                -> satu surat (untuk form ubah)
  *   GET  api/surat.php?aksi=terbaru&dari=&sampai=&...  (kotak "Surat terbaru" di dashboard)
+ *   (filter daftar: status=berlaku|tidak)
  *   GET  api/surat.php?aksi=statistik&dari=Y-m-d&sampai=Y-m-d
- *   POST api/surat.php {aksi: tambah | ubah | hapus, ...}
+ *   POST api/surat.php {aksi: tambah | ubah | status | hapus, ...}
  *
  * Surat yang disimpan lewat Upload Surat langsung tercatat di Data Surat.
  */
@@ -65,7 +66,7 @@ function baca_form(PDO $pdo, array $in): array
     return [$d, null];
 }
 
-const KOLOM_LIST = 'id, nomor_surat, judul, tanggal_surat, perihal, kode_tujuan, jenis_kode, unit_kode, tahun, bulan, nomor_urut, file_nama, link_drive,
+const KOLOM_LIST = 'id, nomor_surat, judul, tanggal_surat, perihal, kode_tujuan, jenis_kode, unit_kode, tahun, bulan, nomor_urut, file_nama, link_drive, status_berlaku,
                     (file_arsip <> \'\' OR link_drive <> \'\') AS ada_file,
                     (SELECT j.nama FROM jenis_surat j WHERE j.kode = surat.jenis_kode) AS jenis_nama,
                     (SELECT u.nama FROM unit u WHERE u.kode = surat.unit_kode) AS unit_nama';
@@ -77,6 +78,8 @@ function syarat_cari(array $g): array
     if (($q = teks($g['q'] ?? '', 80)) !== '') { $w[] = '(judul LIKE ? OR link_drive LIKE ?)'; array_push($p, "%$q%", "%$q%"); }
     $jenis = array_values(array_filter(array_map(fn($k) => teks($k, 10), explode(',', (string) ($g['jenis'] ?? '')))));
     if ($jenis) { $w[] = 'jenis_kode IN (' . implode(',', array_fill(0, count($jenis), '?')) . ')'; array_push($p, ...$jenis); }
+    if (($g['status'] ?? '') === 'berlaku') $w[] = 'status_berlaku = 1';
+    if (($g['status'] ?? '') === 'tidak') $w[] = 'status_berlaku = 0';
     if ((int) ($g['tahun_dari'] ?? 0) > 0)   { $w[] = 'tahun >= ?'; $p[] = (int) $g['tahun_dari']; }
     if ((int) ($g['tahun_sampai'] ?? 0) > 0) { $w[] = 'tahun <= ?'; $p[] = (int) $g['tahun_sampai']; }
     if (($v = tanggal_valid($g['dari'] ?? '')) !== null && $v !== '')   { $w[] = 'tanggal_surat >= ?'; $p[] = $v; }
@@ -238,6 +241,15 @@ try {
             $c->execute([$id]);
             if (!$c->fetchColumn()) keluar(['error' => 'Surat tidak ditemukan.'], 404);
             keluar(['ok' => true]);
+
+        case 'status':   // admin menandai surat masih berlaku / tidak berlaku
+            $id = (int) ($in['id'] ?? 0);
+            $st = $pdo->prepare('UPDATE surat SET status_berlaku = ? WHERE id = ?');
+            $st->execute([!empty($in['berlaku']) ? 1 : 0, $id]);
+            $c = $pdo->prepare('SELECT COUNT(*) FROM surat WHERE id = ?');
+            $c->execute([$id]);
+            if (!$c->fetchColumn()) keluar(['error' => 'Surat tidak ditemukan.'], 404);
+            keluar(['ok' => true, 'berlaku' => !empty($in['berlaku'])]);
 
         case 'hapus':
             $id = (int) ($in['id'] ?? 0);

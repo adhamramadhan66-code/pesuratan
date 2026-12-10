@@ -247,101 +247,23 @@
         return urlSurat(r);
     }
 
-    function buatKartu(r, dgnHapus) {
+    // Baris teks: jenis + tanggal upload, judul (tautan ke halaman detail), dan status berlaku.
+    const labelStatus = (r) => (+r.status_berlaku === 0
+        ? '<span class="sr-st tidak">Tidak berlaku</span>' : '<span class="sr-st berlaku">Masih berlaku</span>');
+    function buatKartu(r) {
         const judul = r.judul || r.perihal || r.nomor_surat;
-        const ada = !!+r.ada_file;
-        return '<article class="dk-card" tabindex="0" role="button" data-id="' + esc(r.id) + '" title="Klik untuk memperbesar kartu" aria-label="' + esc('Perbesar kartu surat ' + judul) + '">' +
-            '<div class="dk-info">' +
-                '<h3 class="dk-judul">' + esc(judul) + '</h3>' +
-                '<dl class="dk-meta">' +
-                    '<div><dt>Jenis</dt><dd>' + esc(r.jenis_nama || 'Tanpa jenis') + '</dd></div>' +
-                    '<div><dt>Tanggal upload</dt><dd>' + esc(tglIndo(r.tanggal_surat)) + '</dd></div>' +
-                    '<div><dt>Link Drive</dt><dd><span class="badge ' + (ada ? 'ok' : 'warn') + '">' + (ada ? 'Tersedia' : 'Belum ada') + '</span></dd></div>' +
-                '</dl>' + (dgnHapus ? '<button type="button" class="dk-hapus" data-hapus="' + esc(r.id) + '" title="Hapus seluruh kartu ini" aria-label="' + esc('Hapus kartu surat ' + judul) + '">' + IKON_HAPUS + ' Hapus</button>' : '') +
-            '</div>' +
-            '<div class="dk-thumb">' + pratinjauA4(r) + '</div>' +
-        '</article>';
+        return '<a class="sr" href="surat.html?id=' + encodeURIComponent(r.id) + '">' +
+            '<span class="sr-meta">' + esc(r.jenis_nama || 'Surat') + ' &middot; Diunggah ' + esc(tglIndo(r.tanggal_surat)) + '</span>' +
+            '<span class="sr-judul">' + esc(judul) + '</span>' + labelStatus(r) + '</a>';
     }
 
     const IKON_HAPUS = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>';
-    const kartuSurat = (r) => buatKartu(r, false);          // dashboard: hanya dibuka
-    const kartuSuratDgnHapus = (r) => buatKartu(r, !!user);   // Data Surat: tombol Hapus tersendiri, hanya untuk admin (tamu tidak melihatnya)
+    const kartuSurat = (r) => buatKartu(r);          // baris teks (dashboard, hasil cari)
+    const kartuSuratDgnHapus = (r) => buatKartu(r);   // Data Surat: sama; Ubah/Hapus/status ada di halaman detail (admin)
 
     // Pasang pendengar klik pada daftar kartu. opsi: { cari(id) -> baris data, selesai() -> muat ulang daftar }
-    function pasangKartuSurat(wadah, opsi) {
-        const cari = (el) => opsi.cari(el.dataset.id || el.dataset.hapus);
-        const perbesar = (k) => { const r = cari(k); if (r) besarkanSurat(k, r, opsi); };
-        wadah.addEventListener('click', (e) => {
-            const h = e.target.closest('[data-hapus]');
-            if (h) { e.stopPropagation(); const r = cari(h); if (r) hapusSurat(r, opsi.selesai); return; }
-            const k = e.target.closest('.dk-card'); if (k) perbesar(k);
-        });
-        wadah.addEventListener('keydown', (e) => {
-            if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('dk-card')) { e.preventDefault(); perbesar(e.target); }
-        });
-    }
-
-    // Kartu diklik -> kartu membesar (pratinjau A4 besar + keterangan), lalu pilih Buka (atau Ganti link di Data Surat)
-    function besarkanSurat(kartu, r, opsi) {
-        const judul = r.judul || r.perihal || r.nomor_surat, url = urlSurat(r), ada = !!+r.ada_file;
-        const d = dlgDinamis('<div class="dk-besar-isi">' +
-            '<button type="button" class="dk-tutup" data-x="batal" aria-label="Tutup">&times;</button>' +
-            '<div class="dk-info">' +
-                '<h3 class="dk-judul">' + esc(judul) + '</h3>' +
-                '<dl class="dk-meta">' +
-                    '<div><dt>Jenis surat</dt><dd>' + esc(r.jenis_nama || 'Tanpa jenis') + '</dd></div>' +
-                    '<div><dt>Tanggal upload</dt><dd>' + esc(tglIndo(r.tanggal_surat)) + '</dd></div>' +
-                    '<div><dt>Link Drive</dt><dd><span class="badge ' + (ada ? 'ok' : 'warn') + '">' + (ada ? 'Tersedia' : 'Belum ada') + '</span></dd></div>' +
-                '</dl>' +
-                '<div class="dk-besar-aksi">' +
-                    (opsi.hanyaBuka || !user ? '' : '<button type="button" class="btn" data-x="ganti">Ganti link</button>') +
-                    '<a class="btn" data-x="unduh"' + (url ? ' href="' + esc(unduhUrl(r)) + '" target="_blank" rel="noopener" download' : ' aria-disabled="true" tabindex="-1" style="pointer-events:none;opacity:.5"') + '>Unduh</a>' +
-                    '<button type="button" class="btn primary" data-x="buka"' + (url ? '' : ' disabled title="Surat ini belum punya link Drive"') + '>Buka surat</button>' +
-                '</div></div>' +
-            '<div class="dk-thumb">' + pratinjauA4(r) + '</div></div>');
-        d.classList.add('dk-besar');
-        d.addEventListener('click', (e) => {
-            const x = e.target.closest('[data-x]');
-            if (!x || x.disabled) return;
-            if (x.dataset.x === 'unduh') { d.close(); return; }   // tautan unduh dibuka oleh browser
-            d.close();
-            if (x.dataset.x === 'buka') window.open(url, '_blank', 'noopener');
-            else if (x.dataset.x === 'ganti') gantiSurat(r, opsi.selesai);
-        });
-    }
-
-    // Ganti = tempel link Google Drive yang baru
-    async function gantiSurat(r, selesai) {
-        const link = await mintaLink('Ganti link Google Drive surat', r.link_drive);
-        if (!link) return;
-        const f = new FormData();
-        f.append('aksi', 'unggah'); f.append('id', r.id); f.append('link', link);
-        try { await api('api/arsip.php', f); toast('Link surat diganti'); if (selesai) selesai(); }
-        catch (e) { toast(e.message, true); }
-    }
-
-    // Hapus = menghapus seluruh kartu (data surat), dengan konfirmasi dulu
-    function hapusSurat(r, selesai) {
-        const judul = r.judul || r.perihal || r.nomor_surat;
-        const d = dlgDinamis('<div class="modal-head"><h3>Hapus seluruh kartu ini?</h3></div>' +
-            '<div class="modal-body"><p style="margin:0">Apakah Anda yakin ingin menghapus <b>seluruh kartu</b> surat ini?</p>' +
-            '<p style="margin:.6rem 0 0;font-weight:600">' + esc(judul) + '</p>' +
-            '<p class="detail-petunjuk" style="text-align:left;margin-top:.6rem">Semua data surat ini ikut terhapus, dan tidak bisa dikembalikan. File di Google Drive tidak ikut terhapus.</p></div>' +
-            '<div class="modal-foot aksi"><button type="button" class="btn" data-x="batal">Tidak, batal</button>' +
-            '<button type="button" class="btn danger" data-x="ya">Ya, hapus kartu</button></div>');
-        d.addEventListener('click', async (e) => {
-            const x = e.target.closest('button[data-x]');
-            if (!x) return;
-            if (x.dataset.x === 'batal') { d.close(); return; }
-            x.disabled = true;
-            try {
-                await api('api/surat.php', { aksi: 'hapus', id: r.id });
-                d.close();
-                toast('Kartu surat dihapus');
-                if (selesai) selesai();
-            } catch (err) { d.close(); toast(err.message, true); }
-        });
-    }
+    // Baris sudah berupa tautan ke surat.html, jadi tidak perlu pendengar klik lagi (fungsi dibiarkan agar halaman lama tetap jalan).
+    function pasangKartuSurat() {}
 
     let tt;
     function toast(pesan, galat) {
@@ -353,5 +275,5 @@
         tt = setTimeout(() => t.classList.remove('show'), 3200);
     }
 
-    window.App = { $, esc, tglIndo, hariIni, api, toast, BULAN, IKON, thumb, cekFile, kartuHtml, thumbFile, driveId, thumbLink, thumbSurat, pilihBukaGanti, mintaLink, kartuSurat, kartuSuratDgnHapus, pasangKartuSurat, unduhUrl, admin: !!user };
+    window.App = { $, esc, tglIndo, hariIni, api, toast, BULAN, IKON, thumb, cekFile, kartuHtml, thumbFile, driveId, thumbLink, thumbSurat, pilihBukaGanti, mintaLink, kartuSurat, kartuSuratDgnHapus, pasangKartuSurat, unduhUrl, labelStatus, admin: !!user };
 })();

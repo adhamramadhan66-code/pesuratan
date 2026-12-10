@@ -35,3 +35,11 @@ Jelajah (jelajah.html)    : tab Per jenis dan Per tahun; klik baris -> Data Sura
 Upload Surat              : judul + jenis surat + link Google Drive.
 Aktor: hanya admin (admin@tsu.ac.id). Tamu boleh melihat dan mengunduh semua halaman; hanya Upload Surat (serta ganti/hapus) yang meminta login.
 Daftar jenis surat: satu sumber, api/master.php -> tabel jenis_surat -> api/surat.php?aksi=opsi (dipakai semua halaman).
+
+--- Daftar teks, status, dan halaman detail ---
+- Daftar surat (Beranda, hasil cari, Data Surat) berupa baris teks: jenis + tanggal upload, judul, dan status
+  "Masih berlaku" / "Tidak berlaku". Klik judul -> halaman detail (surat.html?id=...).
+- Halaman detail (seperti JDIH): ringkasan + tombol Unduh PDF / Buka di Drive / Salin tautan, Materi pokok, Metadata,
+  Pratinjau dokumen (dari Google Drive), Status surat, dan Surat terkait.
+- Status berlaku hanya bisa diubah admin (tombol di kartu "Status surat"); Data Surat bisa disaring menurut status.
+- Catatan: pembatasan admin saat ini di sisi tampilan (prototipe); API belum memeriksa sesi di server.

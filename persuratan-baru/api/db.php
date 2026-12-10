@@ -189,6 +189,10 @@ SQL);
     if (!$pdo->query("SHOW COLUMNS FROM surat LIKE 'tahap'")->fetch()) {
         $pdo->exec('ALTER TABLE surat ADD COLUMN tahap VARCHAR(16) NOT NULL DEFAULT \'bernomor\', ADD COLUMN tanggal_kirim DATE NULL, ADD COLUMN keterangan_kirim VARCHAR(255) NOT NULL DEFAULT \'\'');
     }
+    // Status surat (diatur admin): 1 = masih berlaku, 0 = tidak berlaku
+    if (!$pdo->query("SHOW COLUMNS FROM surat LIKE 'status_berlaku'")->fetch()) {
+        $pdo->exec('ALTER TABLE surat ADD COLUMN status_berlaku TINYINT(1) NOT NULL DEFAULT 1');
+    }
     // Jalur surat dipilih di Penomoran: 'disposisi' (lewat Disposisi) atau 'keluar' (langsung ke Surat Keluar).
     if (!$pdo->query("SHOW COLUMNS FROM surat LIKE 'jalur'")->fetch()) {
         $pdo->exec('ALTER TABLE surat ADD COLUMN jalur VARCHAR(10) NOT NULL DEFAULT \'disposisi\' AFTER tahap');

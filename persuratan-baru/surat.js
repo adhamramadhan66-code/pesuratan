@@ -1,0 +1,83 @@
+(function () {
+    'use strict';
+    const { $, esc, tglIndo, api, toast, driveId } = App;
+    const API = 'api/surat.php';
+    const id = parseInt(new URLSearchParams(location.search).get('id'), 10) || 0;
+    let r = null;
+
+    // Alamat unduh PDF & pratinjau dari link Google Drive / Docs
+    function tautan(link) {
+        const fid = driveId(link);
+        if (!fid) return { unduh: link, pratinjau: '' };
+        const m = String(link).match(/docs\.google\.com\/(document|spreadsheets|presentation)\//);
+        if (m) {
+            const dasar = 'https://docs.google.com/' + m[1] + '/d/' + fid;
+            return { unduh: dasar + (m[1] === 'presentation' ? '/export/pdf' : '/export?format=pdf'), pratinjau: dasar + '/preview' };
+        }
+        return { unduh: 'https://drive.google.com/uc?export=download&id=' + fid, pratinjau: 'https://drive.google.com/file/d/' + fid + '/preview' };
+    }
+
+    const baris = (k, v) => '<tr><th scope="row">' + k + '</th><td>' + v + '</td></tr>';
+
+    function tampil() {
+        const judul = r.judul || r.perihal || 'Surat';
+        const berlaku = +r.status_berlaku !== 0;
+        const t = r.link_drive ? tautan(r.link_drive) : { unduh: +r.ada_file ? App.unduhUrl(r) : '', pratinjau: +r.ada_file ? 'api/arsip.php?aksi=file&id=' + r.id : '' };
+        document.title = judul + ' | Persuratan TSU';
+        $('dtJudul').textContent = judul;
+        $('dtMateri').textContent = judul.toUpperCase();
+        $('dtKrumJenis').textContent = r.jenis_nama || 'Surat';
+        $('dtSub').textContent = (r.jenis_nama || 'Surat') + ' · Diunggah ' + tglIndo(r.tanggal_surat);
+        const b = $('dtBadge'); b.className = 'sr-st dt-badge ' + (berlaku ? 'berlaku' : 'tidak'); b.textContent = berlaku ? 'Masih berlaku' : 'Tidak berlaku';
+        $('dtStatusTeks').textContent = berlaku ? 'Surat ini masih berlaku. Belum ada pencabutan atau penggantian yang dicatat admin.' : 'Surat ini sudah dinyatakan tidak berlaku oleh admin. Gunakan hanya sebagai arsip.';
+        $('dtToggle').textContent = berlaku ? 'Tandai tidak berlaku' : 'Tandai masih berlaku';
+
+        ['dtUnduh', 'dtUnduh2'].forEach((i) => { $(i).href = t.unduh || '#'; if (!t.unduh) $(i).setAttribute('aria-disabled', 'true'); });
+        $('dtBuka').href = r.link_drive || t.pratinjau || '#';
+        $('dtBukaTab').href = r.link_drive || t.pratinjau || '#';
+        if (t.pratinjau) $('dtFrame').src = t.pratinjau; else $('dtFrame').parentNode.innerHTML = '<p class="galeri-kosong">Belum ada file untuk surat ini.</p>';
+
+        $('dtMeta').innerHTML =
+            baris('Jenis surat', esc(r.jenis_nama || '-')) + baris('Kode jenis', esc(r.jenis_kode && r.jenis_kode !== '-' ? r.jenis_kode : '-')) +
+            baris('Judul', esc(judul)) + baris('Tahun', esc(r.tahun)) + baris('Tanggal upload', esc(tglIndo(r.tanggal_surat))) +
+            baris('Status', berlaku ? 'Masih berlaku' : 'Tidak berlaku') +
+            baris('Sumber', r.link_drive ? '<a href="' + esc(r.link_drive) + '" target="_blank" rel="noopener">Google Drive</a>' : 'Arsip lokal') +
+            baris('Bahasa', 'Indonesia');
+        $('dtInput').textContent = 'Diunggah ' + tglIndo(r.tanggal_surat);
+        $('dtUbah').href = 'upload_surat.html?ubah=' + r.id;
+        $('dtHero').hidden = false; $('dtIsi').hidden = false; $('dtPesan').hidden = true;
+        if (App.admin) { $('dtAdmin').hidden = false; $('dtUbah').hidden = false; $('dtHapus').hidden = false; }
+        if (window.lucide) lucide.createIcons();
+    }
+
+    async function terkait() {
+        try {
+            const p = new URLSearchParams({ aksi: 'daftar', limit: 6 });
+            if (r.jenis_kode && r.jenis_kode !== '-') p.set('jenis', r.jenis_kode);
+            const d = await api(API + '?' + p);
+            const lain = d.surat.filter((x) => x.id !== r.id).slice(0, 5);
+            $('dtTerkait').innerHTML = lain.length ? lain.map(App.kartuSurat).join('') : '<p class="muted">Belum ada surat terkait.</p>';
+        } catch (e) { /* abaikan */ }
+    }
+
+    $('dtSalin').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(location.href); toast('Tautan surat disalin'); }
+        catch (e) { toast('Tidak bisa menyalin otomatis. Salin dari bilah alamat.', true); }
+    });
+    $('dtToggle').addEventListener('click', async () => {
+        const baru = +r.status_berlaku === 0;   // yang tidak berlaku -> berlaku, dan sebaliknya
+        try { await api(API, { aksi: 'status', id: r.id, berlaku: baru }); r.status_berlaku = baru ? 1 : 0; tampil(); toast(baru ? 'Surat ditandai masih berlaku' : 'Surat ditandai tidak berlaku'); }
+        catch (e) { toast(e.message, true); }
+    });
+    $('dtHapus').addEventListener('click', async () => {
+        if (!confirm('Hapus surat "' + (r.judul || '') + '"? File di Google Drive tidak ikut terhapus.')) return;
+        try { await api(API, { aksi: 'hapus', id: r.id }); location.href = 'data_surat.html'; }
+        catch (e) { toast(e.message, true); }
+    });
+
+    (async function mulai() {
+        if (!id) { $('dtPesan').textContent = 'Surat tidak ditemukan.'; return; }
+        try { r = (await api(API + '?aksi=detail&id=' + id)).surat; tampil(); terkait(); }
+        catch (e) { $('dtPesan').textContent = e.message; }
+    })();
+})();

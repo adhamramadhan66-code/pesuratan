@@ -196,3 +196,58 @@ body { background: var(--bg-color); }
 .main-content.ada-video > .hero-jdih { margin-bottom: 1.5rem; }
 .main-content.ada-video > .klas { margin-top: 0; }
 .main-content.ada-video > .klas .sec-kepala h3, .main-content.ada-video > .klas .sec-kepala a { color: #fff; text-shadow: 0 1px 12px rgba(0, 0, 0, .75); }
+
+
+/* ---------- Baris surat (teks, bukan kartu) ---------- */
+.dk-list { display: block; }
+.sr { display: block; padding: .9rem .25rem; text-decoration: none; color: var(--text-main); border-bottom: 1px solid var(--border-color); }
+.sr:last-child { border-bottom: 0; }
+.sr:hover .sr-judul { text-decoration: underline; }
+.sr-meta { display: block; font-size: .82rem; color: var(--text-muted); margin-bottom: .15rem; }
+.sr-judul { display: block; font-weight: 600; font-size: 1rem; color: var(--c-blue, #1e6fd0); line-height: 1.4; margin-bottom: .35rem; }
+.sr-st { display: inline-flex; align-items: center; gap: .35rem; padding: .12rem .65rem; border-radius: 999px; font-size: .78rem; font-weight: 600; }
+.sr-st::before { content: ""; width: .45rem; height: .45rem; border-radius: 50%; background: currentColor; }
+.sr-st.berlaku { background: rgba(16, 185, 129, .15); color: #059669; }
+.sr-st.tidak { background: rgba(239, 68, 68, .14); color: #dc2626; }
+:root:not([data-theme="light"]) .sr-st.berlaku { color: #34d399; }
+:root:not([data-theme="light"]) .sr-st.tidak { color: #f87171; }
+
+/* ---------- Halaman detail surat ---------- */
+.dt-hero { margin: -2rem -2rem 1.5rem; padding: 1.6rem clamp(1.1rem, 4vw, 2.5rem) 1.8rem; color: #fff;
+    background: linear-gradient(135deg, #0f3a66 0%, #1e6fd0 75%, #0e9aa7 100%); }
+.dt-krum { font-size: .88rem; margin-bottom: .8rem; color: #dbe9fb; }
+.dt-krum a { color: #fff; text-decoration: none; } .dt-krum a:hover { text-decoration: underline; }
+.dt-badge { background: #fff; margin-bottom: .6rem; }
+.dt-sub { color: #dbe9fb; font-size: .95rem; margin-bottom: .3rem; }
+.dt-hero h1 { font-size: clamp(1.4rem, 3.4vw, 2.2rem); line-height: 1.25; margin-bottom: 1.1rem; max-width: 60ch; }
+.dt-aksi { display: flex; flex-wrap: wrap; gap: .6rem; }
+.dt-aksi .btn { text-decoration: none; }
+.btn.kuning { background: var(--c-gold, #f2b233); color: #1a1a1a; border-color: transparent; font-weight: 700; }
+.btn.putih { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, .6); }
+.btn.putih:hover { background: rgba(255, 255, 255, .15); }
+.btn.putih.bahaya:hover { background: rgba(239, 68, 68, .35); }
+.dt-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 1.25rem; align-items: start; }
+.dt-kiri, .dt-kanan { display: flex; flex-direction: column; gap: 1.1rem; min-width: 0; }
+.dt-kartu { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 1rem; padding: 1.2rem 1.4rem; }
+.dt-kartu h3 { font-size: 1.05rem; margin-bottom: .7rem; }
+.dt-kepala { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .7rem; }
+.dt-kepala h3 { margin: 0; }
+.dt-materi { color: var(--text-main); line-height: 1.55; }
+.dt-meta { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.dt-meta th, .dt-meta td { text-align: left; padding: .6rem .75rem; vertical-align: top; }
+.dt-meta th { width: 38%; font-weight: 400; color: var(--text-muted); }
+.dt-meta tr:nth-child(odd) { background: var(--surface-2); }
+.dt-input { margin-top: .8rem; font-size: .85rem; }
+.dt-pratinjau { border: 1px solid var(--border-color); border-radius: .7rem; overflow: hidden; background: var(--surface-2); }
+.dt-pratinjau iframe { display: block; width: 100%; height: min(78vh, 760px); border: 0; }
+.dt-admin { margin-top: .9rem; padding-top: .9rem; border-top: 1px dashed var(--border-color); display: flex; flex-direction: column; gap: .6rem; align-items: flex-start; }
+.dt-terkait .sr { padding: .7rem 0; }
+.dt-terkait .sr-judul { font-size: .92rem; }
+@media (max-width: 900px) {
+    .dt-grid { grid-template-columns: minmax(0, 1fr); }
+    .dt-hero { margin: -1rem -1rem 1.25rem; }
+}
+.sr-st.dt-badge { background: #fff; }
+.ds-hasil .dk-list, .table-card .dk-list { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 1rem; padding: .35rem 1.25rem; }
+.table-card .dk-list:has(.galeri-kosong), .ds-hasil .dk-list:has(.galeri-kosong) { padding: 1rem; }
+.dt-terkait .sr-meta { display: none; }

@@ -12,6 +12,7 @@
     ];
     var ini = (location.pathname.split('/').pop() || 'dashboard.html').toLowerCase();
     if (ini === 'index.html') ini = 'dashboard.html';
+    if (ini === 'surat.html') ini = 'data_surat.html';
 
     var masuk = false;
     try { var u = JSON.parse(sessionStorage.getItem('kampuslyCurrentUser') || 'null'); masuk = !!(u && u.email === 'admin@tsu.ac.id'); } catch (e) {}
