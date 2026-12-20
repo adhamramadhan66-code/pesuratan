@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Berita | Persuratan TSU</title>
+    <link rel="stylesheet" href="style.css?v=20">
+    <link rel="stylesheet" href="surat.css?v=29">
+    <link rel="stylesheet" href="warna.css?v=1">
+    <link rel="stylesheet" href="ui.css?v=2">
+    <link rel="stylesheet" href="topnav.css?v=3">
+    <link rel="stylesheet" href="berita.css?v=1">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        // Terapkan tema tersimpan sebelum halaman digambar (mencegah kedip)
+        try { document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark'; }
+        catch (e) { document.documentElement.dataset.theme = 'dark'; }
+    </script>
+</head>
+<body class="preload">
+    <script src="akun.js?v=1"></script>
+    <script src="nav.js?v=3"></script>
+
+    <main class="main-content">
+        <header class="header">
+            <div>
+                <p class="page-sub">Persuratan</p>
+                <h2>Berita</h2>
+            </div>
+        </header>
+
+        <div class="table-card">
+            <div class="table-header">
+                <div><h3>Berita terbaru</h3><span class="muted" id="btInfo" style="font-size:.8125rem">Memuat…</span></div>
+                <div class="table-actions khusus-admin"><a class="btn primary sm" href="upload_surat.html?tujuan=berita"><i data-lucide="plus"></i> Upload berita</a></div>
+            </div>
+            <div class="toolbar" style="margin-bottom:1rem">
+                <input type="text" id="btCari" class="bt-cari" placeholder="Cari berita…" aria-label="Cari berita" autocomplete="off">
+            </div>
+            <div class="bt-grid" id="btList"><p class="bt-kosong">Memuat…</p></div>
+            <div style="text-align:center;margin-top:1.25rem"><button type="button" class="btn" id="btLagi" hidden>Tampilkan lebih banyak</button></div>
+        </div>
+    </main>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script src="app.js?v=16"></script>
+    <script src="login-modal.js?v=4"></script>
+    <script src="profil.js?v=3"></script>
+    <script src="berita.js?v=1"></script>
+    <script src="ui.js?v=1"></script>
+</body>
+</html>
