@@ -37,7 +37,7 @@
     el.className = 'topnav'; el.id = 'topNav';
     el.innerHTML =
         '<div class="tn-in">' +
-        '<a class="tn-brand" href="dashboard.html" aria-label="Persuratan TSU"><img src="logo-tsu.png" alt="" class="tn-logo"><span class="tn-nama">Persuratan TSU</span></a>' +
+        '<a class="tn-brand" href="dashboard.html" aria-label="Jaringan Dokumentasi TSU"><img src="logo-tsu.png" alt="" class="tn-logo"><span class="tn-nama">Jaringan<br>Dokumentasi TSU</span></a>' +
         '<button type="button" class="tn-burger" id="tnBurger" aria-label="Buka menu" aria-expanded="false" aria-controls="tnMenu"><span></span><span></span><span></span></button>' +
         '<nav class="tn-menu" id="tnMenu" aria-label="Menu utama">' + links + '</nav>' +
         '<div class="tn-kanan header-right">' + kanan + '</div>' +
@@ -50,12 +50,12 @@
         var f = document.createElement('footer'); f.className = 'ft';
         f.innerHTML =
             '<div class="ft-in"><div class="ft-grid">' +
-            '<div class="ft-brand"><div class="ft-merk"><img src="logo-tsu.png" alt="" class="ft-logo"><div><b>Persuratan TSU</b><span>Arsip dan data surat</span></div></div>' +
+            '<div class="ft-brand"><div class="ft-merk"><img src="logo-tsu.png" alt="" class="ft-logo"><div><b>Jaringan Dokumentasi TSU</b><span>Arsip dan data surat</span></div></div>' +
             '<p>Temukan surat dengan mudah dan cepat. Cari berdasarkan judul, jenis, atau tahun, lalu buka atau unduh langsung dari arsip Google Drive.</p></div>' +
             '<div><h4>Tautan</h4><ul><li><a href="dashboard.html">Beranda</a></li><li><a href="data_surat.html">Data Surat</a></li><li><a href="jelajah.html">Jelajah per jenis</a></li><li><a href="jelajah.html?tab=tahun">Jelajah per tahun</a></li></ul></div>' +
             '<div><h4>Akses</h4><p>Siapa saja dapat melihat dan mengunduh surat. Mengunggah, mengganti, dan menghapus surat hanya dapat dilakukan admin.</p></div>' +
             '</div><p class="ft-catatan">Dokumen di sini adalah salinan untuk keperluan informasi. Rujukan resmi adalah naskah asli yang ditandatangani.</p>' +
-            '<div class="ft-bawah">&copy; ' + new Date().getFullYear() + ' Persuratan TSU. Hak cipta dilindungi.</div></div>';
+            '<div class="ft-bawah">&copy; ' + new Date().getFullYear() + ' Jaringan Dokumentasi TSU. Hak cipta dilindungi.</div></div>';
         main.appendChild(f);
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pasangFooter); else pasangFooter();

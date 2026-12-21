@@ -23,7 +23,7 @@
         const judul = r.judul || r.perihal || 'Surat';
         const berlaku = +r.status_berlaku !== 0;
         const t = r.link_drive ? tautan(r.link_drive) : { unduh: +r.ada_file ? App.unduhUrl(r) : '', pratinjau: +r.ada_file ? 'api/arsip.php?aksi=file&id=' + r.id : '' };
-        document.title = judul + ' | Persuratan TSU';
+        document.title = judul + ' | Jaringan Dokumentasi TSU';
         $('dtJudul').textContent = judul;
         $('dtMateri').textContent = judul.toUpperCase();
         $('dtKrumJenis').textContent = r.jenis_nama || r.kategori_nama || 'Surat';

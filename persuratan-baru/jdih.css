@@ -1,5 +1,5 @@
 /* Struktur halaman mengikuti situs JDIH UNS (hero + cari, klasifikasi, daftar dengan filter kiri, jelajah, footer),
-   dengan warna dan kartu yang sudah ada di Persuratan TSU. Dimuat setelah warna.css. */
+   dengan warna dan kartu yang sudah ada di Jaringan Dokumentasi TSU. Dimuat setelah warna.css. */
 
 /* ---------- Hero beranda ---------- */
 .hero-jdih { position: relative; z-index: 3; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: .85rem;

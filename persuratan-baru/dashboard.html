@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Beranda | Persuratan TSU</title>
+    <title>Beranda | Jaringan Dokumentasi TSU</title>
     <link rel="stylesheet" href="style.css?v=20">
     <link rel="stylesheet" href="surat.css?v=29b">
     <link rel="stylesheet" href="warna.css?v=1">
     <link rel="stylesheet" href="ui.css?v=2">
-    <link rel="stylesheet" href="topnav.css?v=4">
-    <link rel="stylesheet" href="jdih.css?v=15">
+    <link rel="stylesheet" href="topnav.css?v=5">
+    <link rel="stylesheet" href="jdih.css?v=16">
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script>
@@ -19,12 +19,12 @@
     </script>
 </head>
 <body class="preload">
-    <script src="nav.js?v=5"></script>
+    <script src="nav.js?v=6"></script>
 
     <main class="main-content ada-video" id="halUtama">
         <header class="header hero-jdih">
-            <p class="hero-kicker">Persuratan TSU</p>
-            <h1>Cari surat di arsip Persuratan TSU</h1>
+            <p class="hero-kicker">Jaringan Dokumentasi TSU</p>
+            <h1>Cari surat di arsip Jaringan Dokumentasi TSU</h1>
             <p class="hero-sub" id="heroSub">Memuat jumlah surat…</p>
             <form class="cari-atas" id="cariAtas" role="search" autocomplete="off">
                 <i data-lucide="search" class="icon-search"></i>
@@ -137,7 +137,7 @@
                         ch.insertAdjacentHTML('beforeend', ada.slice(0, 7).map((j) => '<a href="data_surat.html?' + (j.kat ? 'kategori=' : 'jenis=') + encodeURIComponent(j.kode) + '">' + esc(j.nama) + '</a>').join(''));
                         ch.hidden = false;
                     }
-                } catch (e) { $('heroSub').textContent = 'Arsip surat Persuratan TSU.'; $('klasGrid').innerHTML = '<p class="klas-kosong">' + esc(e.message) + '</p>'; }
+                } catch (e) { $('heroSub').textContent = 'Arsip surat Jaringan Dokumentasi TSU.'; $('klasGrid').innerHTML = '<p class="klas-kosong">' + esc(e.message) + '</p>'; }
             })();
 
             // ---------- Surat terbaru (tahun berjalan, tanpa filter) ----------
