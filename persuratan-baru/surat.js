@@ -33,8 +33,6 @@
         if ($('dtToggle')) $('dtToggle').textContent = berlaku ? 'Tandai tidak berlaku' : 'Tandai masih berlaku';
 
         ['dtUnduh', 'dtUnduh2'].forEach((i) => { $(i).href = t.unduh || '#'; if (!t.unduh) $(i).setAttribute('aria-disabled', 'true'); });
-        $('dtBuka').href = r.link_drive || t.pratinjau || '#';
-        $('dtBukaTab').href = r.link_drive || t.pratinjau || '#';
         if (t.pratinjau) $('dtFrame').src = t.pratinjau; else $('dtFrame').parentNode.innerHTML = '<p class="galeri-kosong">Belum ada file untuk surat ini.</p>';
 
         $('dtMeta').innerHTML =
@@ -60,10 +58,6 @@
         } catch (e) { /* abaikan */ }
     }
 
-    $('dtSalin').addEventListener('click', async () => {
-        try { await navigator.clipboard.writeText(location.href); toast('Tautan surat disalin'); }
-        catch (e) { toast('Tidak bisa menyalin otomatis. Salin dari bilah alamat.', true); }
-    });
     if ($('dtToggle')) $('dtToggle').addEventListener('click', async () => {
         const baru = +r.status_berlaku === 0;   // yang tidak berlaku -> berlaku, dan sebaliknya
         try { await api(API, { aksi: 'status', id: r.id, berlaku: baru }); r.status_berlaku = baru ? 1 : 0; tampil(); toast(baru ? 'Surat ditandai masih berlaku' : 'Surat ditandai tidak berlaku'); }
