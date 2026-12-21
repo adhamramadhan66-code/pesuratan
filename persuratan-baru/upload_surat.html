@@ -33,7 +33,7 @@
             <section class="panel">
                 <div class="panel-head">
                     <h3 id="formTitle">Unggah surat baru</h3>
-                    <span class="muted" style="font-size:.8125rem">Isi judul, jenis, dan link Google Drive. Tanggal upload tercatat otomatis.</span>
+                    <span class="muted" style="font-size:.8125rem">Isi judul, jenis, tanggal upload, dan link Google Drive.</span>
                 </div>
                 <div class="panel-body">
                     <div class="edit-banner" id="editBanner"><i data-lucide="pencil" class="icon-small"></i>
@@ -50,6 +50,11 @@
                                 <label for="f_jenis">Jenis dokumen <span class="wajib" title="Wajib dipilih">*</span></label>
                                 <select id="f_jenis" required><option value="">Pilih jenis dokumen…</option></select>
                                 <span class="help">Pilih satu: <b>Produk hukum</b> (Keputusan Rektor, SOP, dan sejenisnya) atau <b>Surat</b> (surat keputusan, surat tugas, dan sejenisnya). Daftar yang sama dipakai di filter Data Surat dan Jelajah.</span>
+                            </div>
+                            <div class="field full">
+                                <label for="f_tanggal">Tanggal upload surat <span class="wajib" title="Wajib diisi">*</span></label>
+                                <input type="date" id="f_tanggal" required>
+                                <span class="help">Bawaannya hari ini. Ubah bila surat diunggah untuk tanggal lain (tidak boleh melewati hari ini).</span>
                             </div>
                             <div class="field full">
                                 <label for="f_link">Link Google Drive <span class="wajib" title="Wajib diisi">*</span></label>
@@ -89,7 +94,7 @@
             </div>
         </div>
     </div>
-    <script src="upload_surat.js?v=10"></script>
+    <script src="upload_surat.js?v=11"></script>
     <script src="ui.js?v=1"></script>
 </body>
 </html>

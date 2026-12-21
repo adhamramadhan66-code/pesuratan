@@ -2,7 +2,9 @@
     'use strict';
     const { $, api, toast } = App;
     const API = 'api/surat.php';
-    const el = { judul: $('f_judul'), jenis: $('f_jenis'), link: $('f_link') };
+    const el = { judul: $('f_judul'), jenis: $('f_jenis'), tanggal: $('f_tanggal'), link: $('f_link') };
+    const hariIni = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    el.tanggal.max = hariIni();
     let editId = null, idBaru = 0;
 
     const bersihkanGalat = () => document.querySelectorAll('.bad').forEach((e) => e.classList.remove('bad'));
@@ -13,7 +15,7 @@
         $('btnBatal').style.display = 'none';
         $('btnSimpanTeks').textContent = 'Unggah surat';
         $('formTitle').textContent = 'Unggah surat baru';
-        el.judul.value = ''; el.jenis.value = ''; el.link.value = '';
+        el.judul.value = ''; el.jenis.value = ''; el.tanggal.value = hariIni(); el.link.value = '';
         bersihkanGalat();
     }
 
@@ -24,7 +26,7 @@
         $('btnBatal').style.display = '';
         $('btnSimpanTeks').textContent = 'Unggah perubahan';
         $('formTitle').textContent = 'Ubah surat';
-        el.judul.value = r.judul || r.perihal || ''; el.jenis.value = r.kategori ? 'k:' + r.kategori : (r.jenis_kode && r.jenis_kode !== '-' ? 'j:' + r.jenis_kode : ''); el.link.value = r.link_drive || '';
+        el.judul.value = r.judul || r.perihal || ''; el.jenis.value = r.kategori ? 'k:' + r.kategori : (r.jenis_kode && r.jenis_kode !== '-' ? 'j:' + r.jenis_kode : ''); el.tanggal.value = r.tanggal_surat || hariIni(); el.link.value = r.link_drive || '';
         bersihkanGalat();
         $('formPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -34,6 +36,8 @@
         bersihkanGalat();
         if (!el.judul.value.trim()) { el.judul.classList.add('bad'); el.judul.focus(); toast('Isi judul surat terlebih dahulu.', true); return; }
         if (!el.jenis.value) { el.jenis.classList.add('bad'); el.jenis.focus(); toast('Pilih jenis dokumen terlebih dahulu.', true); return; }
+        if (!el.tanggal.value) { el.tanggal.classList.add('bad'); el.tanggal.focus(); toast('Isi tanggal upload surat.', true); return; }
+        if (el.tanggal.value > hariIni()) { el.tanggal.classList.add('bad'); el.tanggal.focus(); toast('Tanggal tidak boleh melewati hari ini.', true); return; }
         const link = el.link.value.trim();
         if (!link) { el.link.classList.add('bad'); el.link.focus(); toast('Link Google Drive wajib diisi.', true); return; }
         if (!/^https:\/\/(drive|docs)\.google\.com\//i.test(link)) {
@@ -42,7 +46,7 @@
         }
         const btn = $('btnSimpan'); btn.disabled = true;
         try {
-            const d = await api(API, { aksi: editId ? 'ubah' : 'tambah', id: editId, judul: el.judul.value, jenis: el.jenis.value.startsWith('j:') ? el.jenis.value.slice(2) : '', kategori: el.jenis.value.startsWith('k:') ? el.jenis.value.slice(2) : '', link_drive: link });
+            const d = await api(API, { aksi: editId ? 'ubah' : 'tambah', id: editId, judul: el.judul.value, jenis: el.jenis.value.startsWith('j:') ? el.jenis.value.slice(2) : '', kategori: el.jenis.value.startsWith('k:') ? el.jenis.value.slice(2) : '', tanggal: el.tanggal.value, link_drive: link });
             const judul = el.judul.value.trim();
             if (editId) { sukses(judul, true); return; }
             idBaru = d.id;

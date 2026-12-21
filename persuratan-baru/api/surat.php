@@ -79,6 +79,12 @@ function baca_form(PDO $pdo, array $in): array
         if (!$ada->fetchColumn()) return [null, 'Jenis surat tidak dikenal.'];
     }
     if ($d['kategori'] === '' && $d['jenis'] === 'PR') $d['kategori'] = 'peraturan-rektor';   // jenis Peraturan rektor otomatis berkategori sama
+    // Tanggal surat (opsional; bawaan hari ini). Tidak boleh di masa depan.
+    $tgl = trim((string) ($in['tanggal'] ?? ''));
+    if ($tgl === '') $tgl = date('Y-m-d');
+    elseif (tanggal_valid($tgl) === null) return [null, 'Tanggal tidak valid.'];
+    elseif ($tgl > date('Y-m-d')) return [null, 'Tanggal tidak boleh melewati hari ini.'];
+    $d['tanggal'] = $tgl;
     $link = link_drive_bersih($in['link_drive'] ?? '');
     if ($link === null) return [null, 'Link harus berupa tautan Google Drive (https://drive.google.com/...).'];
     if ($link === '') return [null, 'Link Google Drive wajib diisi.'];
@@ -248,8 +254,8 @@ try {
         case 'tambah':
             [$d, $err] = baca_form($pdo, $in);
             if ($err) keluar(['error' => $err], 422);
-            $tgl = date('Y-m-d');   // tanggal upload = hari ini
-            $tahun = (int) date('Y'); $bulan = (int) date('n');
+            $tgl = $d['tanggal'];   // bawaan hari ini; admin boleh memilih tanggal lain
+            $tahun = (int) substr($tgl, 0, 4); $bulan = (int) substr($tgl, 5, 2);
             for ($coba = 0; $coba < 5; $coba++) {
                 $urut = nomor_berikutnya($pdo, $tahun, $bulan);   // hanya untuk menjaga kunci unik tahun-bulan-urut
                 try {
@@ -268,11 +274,17 @@ try {
             $id = (int) ($in['id'] ?? 0);
             [$d, $err] = baca_form($pdo, $in);
             if ($err) keluar(['error' => $err], 422);
-            $st = $pdo->prepare('UPDATE surat SET judul = ?, perihal = ?, jenis_kode = ?, link_drive = ?, kategori = ? WHERE id = ?');
-            $st->execute([$d['judul'], $d['judul'], $d['jenis'], $d['link_drive'], $d['kategori'], $id]);
-            $c = $pdo->prepare('SELECT COUNT(*) FROM surat WHERE id = ?');
-            $c->execute([$id]);
-            if (!$c->fetchColumn()) keluar(['error' => 'Surat tidak ditemukan.'], 404);
+            $lama = $pdo->prepare('SELECT tanggal_surat, tahun, bulan FROM surat WHERE id = ?');
+            $lama->execute([$id]);
+            $row = $lama->fetch();
+            if (!$row) keluar(['error' => 'Surat tidak ditemukan.'], 404);
+            $tahun = (int) substr($d['tanggal'], 0, 4); $bulan = (int) substr($d['tanggal'], 5, 2);
+            if ($tahun !== (int) $row['tahun'] || $bulan !== (int) $row['bulan']) {
+                // Pindah bulan: ambil nomor urut baru agar kunci unik (tahun, bulan, nomor_urut) tetap aman
+                $pdo->prepare('UPDATE surat SET tahun = ?, bulan = ?, nomor_urut = ? WHERE id = ?')->execute([$tahun, $bulan, nomor_berikutnya($pdo, $tahun, $bulan), $id]);
+            }
+            $pdo->prepare('UPDATE surat SET judul = ?, perihal = ?, jenis_kode = ?, link_drive = ?, kategori = ?, tanggal_surat = ? WHERE id = ?')
+                ->execute([$d['judul'], $d['judul'], $d['jenis'], $d['link_drive'], $d['kategori'], $d['tanggal'], $id]);
             keluar(['ok' => true]);
 
         case 'status':   // admin menandai surat masih berlaku / tidak berlaku
