@@ -52,6 +52,11 @@
                                 <span class="help">Daftar jenis yang sama dipakai di filter Data Surat, Beranda, dan Jelajah.</span>
                             </div>
                             <div class="field full">
+                                <label for="f_kategori">Kategori <span class="muted">(opsional)</span></label>
+                                <select id="f_kategori"><option value="">Tanpa kategori (surat biasa)</option></select>
+                                <span class="help">Isi bila surat ini produk hukum, misalnya Keputusan Rektor atau SOP. Dipakai untuk filter &quot;Kategori&quot; di Data Surat.</span>
+                            </div>
+                            <div class="field full">
                                 <label for="f_link">Link Google Drive <span class="wajib" title="Wajib diisi">*</span></label>
                                 <input type="text" id="f_link" inputmode="url" required maxlength="500" placeholder="https://drive.google.com/file/d/..." autocomplete="off">
                                 <span class="help">Unggah surat ke Google Drive, klik kanan &rarr; Bagikan &rarr; ubah akses menjadi &quot;Siapa saja yang memiliki link&quot;, lalu salin dan tempel linknya di sini.</span>
@@ -89,7 +94,7 @@
             </div>
         </div>
     </div>
-    <script src="upload_surat.js?v=7"></script>
+    <script src="upload_surat.js?v=8"></script>
     <script src="ui.js?v=1"></script>
 </body>
 </html>

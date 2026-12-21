@@ -193,6 +193,11 @@ SQL);
     if (!$pdo->query("SHOW COLUMNS FROM surat LIKE 'status_berlaku'")->fetch()) {
         $pdo->exec('ALTER TABLE surat ADD COLUMN status_berlaku TINYINT(1) NOT NULL DEFAULT 1');
     }
+    // Kategori produk hukum (opsional, dipilih admin): peraturan-rektor, sop, dst. Kosong = surat biasa.
+    if (!$pdo->query("SHOW COLUMNS FROM surat LIKE 'kategori'")->fetch()) {
+        $pdo->exec('ALTER TABLE surat ADD COLUMN kategori VARCHAR(30) NOT NULL DEFAULT \'\'');
+        $pdo->exec("UPDATE surat SET kategori = 'peraturan-rektor' WHERE jenis_kode = 'PR'");
+    }
     // Jalur surat dipilih di Penomoran: 'disposisi' (lewat Disposisi) atau 'keluar' (langsung ke Surat Keluar).
     if (!$pdo->query("SHOW COLUMNS FROM surat LIKE 'jalur'")->fetch()) {
         $pdo->exec('ALTER TABLE surat ADD COLUMN jalur VARCHAR(10) NOT NULL DEFAULT \'disposisi\' AFTER tahap');

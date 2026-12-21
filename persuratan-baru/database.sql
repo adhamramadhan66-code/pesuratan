@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS surat (
     file_nama        VARCHAR(200) NOT NULL DEFAULT '',
     link_drive       VARCHAR(500) NOT NULL DEFAULT '',
     status_berlaku   TINYINT(1)   NOT NULL DEFAULT 1,
+    kategori         VARCHAR(30)  NOT NULL DEFAULT '',
     tahap            VARCHAR(16)  NOT NULL DEFAULT 'bernomor',
     tanggal_kirim    DATE NULL,
     keterangan_kirim VARCHAR(255) NOT NULL DEFAULT '',
