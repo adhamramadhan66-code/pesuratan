@@ -241,7 +241,9 @@ body { background: var(--bg-color); }
 .dt-meta th { width: 38%; font-weight: 400; color: var(--text-muted); }
 .dt-meta tr:nth-child(odd) { background: var(--surface-2); }
 .dt-input { margin-top: .8rem; font-size: .85rem; }
-.dt-pratinjau { border: 1px solid var(--border-color); border-radius: .7rem; overflow: hidden; background: var(--surface-2); }
+.dt-pratinjau { border: 1px solid var(--border-color); border-radius: .7rem; overflow: hidden; background: var(--surface-2); position: relative; }
+/* Menutup ikon "buka di jendela baru" bawaan pratinjau Google Drive (ikon itu mengarah ke halaman Drive) */
+.dt-pratinjau::after { content: ""; position: absolute; top: 0; right: 0; width: 64px; height: 64px; background: #1f1f1f; border-bottom-left-radius: .5rem; }
 .dt-pratinjau iframe { display: block; width: 100%; height: min(78vh, 760px); border: 0; }
 .dt-admin { margin-top: .9rem; padding-top: .9rem; border-top: 1px dashed var(--border-color); display: flex; flex-direction: column; gap: .6rem; align-items: flex-start; }
 .dt-terkait .sr { padding: .7rem 0; }
