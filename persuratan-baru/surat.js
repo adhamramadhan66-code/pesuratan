@@ -6,16 +6,16 @@
     let r = null;
 
     // Alamat unduh PDF & pratinjau dari link Google Drive / Docs
-    function tautan(link) {
+    function tautan(link) {   // buka = lewat api/pdf.php supaya tampil langsung sebagai PDF, tidak diunduh
         const fid = driveId(link);
         if (!fid) return { unduh: link, pratinjau: '' };
         const m = String(link).match(/docs\.google\.com\/(document|spreadsheets|presentation)\//);
         if (m) {
             const dasar = 'https://docs.google.com/' + m[1] + '/d/' + fid;
             const pdf = dasar + (m[1] === 'presentation' ? '/export/pdf' : '/export?format=pdf');
-            return { unduh: pdf, buka: pdf, pratinjau: dasar + '/preview' };
+            return { unduh: pdf, buka: 'api/pdf.php?id=' + r.id, pratinjau: dasar + '/preview' };
         }
-        return { unduh: 'https://drive.google.com/uc?export=download&id=' + fid, buka: 'https://drive.google.com/uc?export=view&id=' + fid, pratinjau: 'https://drive.google.com/file/d/' + fid + '/preview' };
+        return { unduh: 'https://drive.google.com/uc?export=download&id=' + fid, buka: 'api/pdf.php?id=' + r.id, pratinjau: 'https://drive.google.com/file/d/' + fid + '/preview' };
     }
 
     const baris = (k, v) => '<tr><th scope="row">' + k + '</th><td>' + v + '</td></tr>';
