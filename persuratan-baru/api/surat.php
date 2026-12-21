@@ -103,7 +103,7 @@ const KOLOM_LIST = 'id, nomor_surat, judul, tanggal_surat, perihal, kode_tujuan,
                     (SELECT j.nama FROM jenis_surat j WHERE j.kode = surat.jenis_kode) AS jenis_nama,
                     (SELECT u.nama FROM unit u WHERE u.kode = surat.unit_kode) AS unit_nama';
 
-/** Syarat pencarian bersama: kata kunci (judul) dan rentang tanggal upload (dari / sampai). */
+/** Syarat pencarian bersama: kata kunci (judul) dan rentang tanggal surat (dari / sampai). */
 function syarat_cari(array $g): array
 {
     $w = []; $p = [];

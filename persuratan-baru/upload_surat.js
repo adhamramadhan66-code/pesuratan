@@ -36,7 +36,7 @@
         bersihkanGalat();
         if (!el.judul.value.trim()) { el.judul.classList.add('bad'); el.judul.focus(); toast('Isi judul surat terlebih dahulu.', true); return; }
         if (!el.jenis.value) { el.jenis.classList.add('bad'); el.jenis.focus(); toast('Pilih jenis dokumen terlebih dahulu.', true); return; }
-        if (!el.tanggal.value) { el.tanggal.classList.add('bad'); el.tanggal.focus(); toast('Isi tanggal upload surat.', true); return; }
+        if (!el.tanggal.value) { el.tanggal.classList.add('bad'); el.tanggal.focus(); toast('Isi tanggal surat.', true); return; }
         if (el.tanggal.value > hariIni()) { el.tanggal.classList.add('bad'); el.tanggal.focus(); toast('Tanggal tidak boleh melewati hari ini.', true); return; }
         const link = el.link.value.trim();
         if (!link) { el.link.classList.add('bad'); el.link.focus(); toast('Link Google Drive wajib diisi.', true); return; }
