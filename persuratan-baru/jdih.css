@@ -244,6 +244,10 @@ body { background: var(--bg-color); }
 .dt-pratinjau { border: 1px solid var(--border-color); border-radius: .7rem; overflow: hidden; background: var(--surface-2); position: relative; }
 .btn.putih.dt-buka2 { color: var(--c-blue, #1e6fd0); border-color: var(--c-blue, #1e6fd0); }
 .btn.putih.dt-buka2:hover { background: rgba(30, 111, 208, .1); }
+/* Ikon "buka di jendela baru" milik pratinjau Drive mengarah ke halaman Drive; diganti tombol sendiri yang membuka PDF langsung */
+.dt-pop { position: absolute; z-index: 2; top: 14px; right: 18px; width: 50px; height: 80px; display: flex; align-items: center; justify-content: center; background: #3a3a3a; color: #fff; border-radius: 6px; text-decoration: none; }
+.dt-pop:hover { background: #505050; }
+.dt-pop[hidden] { display: none; }
 .dt-pratinjau iframe { display: block; width: 100%; height: min(78vh, 760px); border: 0; }
 .dt-admin { margin-top: .9rem; padding-top: .9rem; border-top: 1px dashed var(--border-color); display: flex; flex-direction: column; gap: .6rem; align-items: flex-start; }
 .dt-terkait .sr { padding: .7rem 0; }
