@@ -37,7 +37,7 @@
     el.className = 'topnav'; el.id = 'topNav';
     el.innerHTML =
         '<div class="tn-in">' +
-        '<a class="tn-brand" href="dashboard.html" aria-label="Jaringan Dokumentasi TSU"><img src="logo-tsu.png" alt="" class="tn-logo"><span class="tn-nama"><b>Jaringan</b><small>Dokumentasi TSU</small></span></a>' +
+        '<a class="tn-brand" href="dashboard.html" aria-label="JDTSU - Jaringan Dokumentasi TSU"><img src="logo-tsu.png" alt="" class="tn-logo"><span class="tn-nama"><b>JDTSU</b><small>Universitas Tiga Serangkai</small></span></a>' +
         '<button type="button" class="tn-burger" id="tnBurger" aria-label="Buka menu" aria-expanded="false" aria-controls="tnMenu"><span></span><span></span><span></span></button>' +
         '<nav class="tn-menu" id="tnMenu" aria-label="Menu utama">' + links + '</nav>' +
         '<div class="tn-kanan header-right">' + kanan + '</div>' +
