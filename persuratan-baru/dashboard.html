@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="warna.css?v=1">
     <link rel="stylesheet" href="ui.css?v=2">
     <link rel="stylesheet" href="topnav.css?v=4">
-    <link rel="stylesheet" href="jdih.css?v=14">
+    <link rel="stylesheet" href="jdih.css?v=15">
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script>
@@ -127,14 +127,14 @@
                 try {
                     const o = await api('api/surat.php?aksi=opsi');
                     $('heroSub').textContent = o.total + ' surat tersimpan di arsip. Cari, buka, atau unduh langsung.';
-                    const ada = o.jenis.filter((j) => j.n > 0).sort((a, b) => b.n - a.n || a.nama.localeCompare(b.nama));
+                    const ada = o.kategori.map((k) => ({ kode: k.kode, nama: k.nama, n: k.n, kat: true })).concat(o.jenis).filter((j) => j.n > 0).sort((a, b) => b.n - a.n || a.nama.localeCompare(b.nama));
                     $('klasGrid').innerHTML = ada.length ? ada.slice(0, 5).map((j) =>
-                        '<a class="klas-kartu" href="data_surat.html?jenis=' + encodeURIComponent(j.kode) + '"><span class="klas-ikon">' + IK_KLAS + '</span>' +
+                        '<a class="klas-kartu" href="data_surat.html?' + (j.kat ? 'kategori=' : 'jenis=') + encodeURIComponent(j.kode) + '"><span class="klas-ikon">' + IK_KLAS + '</span>' +
                         '<span class="klas-n">' + j.n + '</span><span class="klas-nama">' + esc(j.nama) + '</span><span class="klas-lihat">Lihat surat &rarr;</span></a>').join('')
                         : '<p class="klas-kosong">Belum ada surat yang dikelompokkan per jenis.</p>';
                     if (ada.length) {
                         const ch = $('heroChips');
-                        ch.insertAdjacentHTML('beforeend', ada.slice(0, 7).map((j) => '<a href="data_surat.html?jenis=' + encodeURIComponent(j.kode) + '">' + esc(j.nama) + '</a>').join(''));
+                        ch.insertAdjacentHTML('beforeend', ada.slice(0, 7).map((j) => '<a href="data_surat.html?' + (j.kat ? 'kategori=' : 'jenis=') + encodeURIComponent(j.kode) + '">' + esc(j.nama) + '</a>').join(''));
                         ch.hidden = false;
                     }
                 } catch (e) { $('heroSub').textContent = 'Arsip surat Persuratan TSU.'; $('klasGrid').innerHTML = '<p class="klas-kosong">' + esc(e.message) + '</p>'; }

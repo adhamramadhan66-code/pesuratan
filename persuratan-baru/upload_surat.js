@@ -2,7 +2,7 @@
     'use strict';
     const { $, api, toast } = App;
     const API = 'api/surat.php';
-    const el = { judul: $('f_judul'), jenis: $('f_jenis'), kategori: $('f_kategori'), link: $('f_link') };
+    const el = { judul: $('f_judul'), jenis: $('f_jenis'), link: $('f_link') };
     let editId = null, idBaru = 0;
 
     const bersihkanGalat = () => document.querySelectorAll('.bad').forEach((e) => e.classList.remove('bad'));
@@ -13,7 +13,7 @@
         $('btnBatal').style.display = 'none';
         $('btnSimpanTeks').textContent = 'Unggah surat';
         $('formTitle').textContent = 'Unggah surat baru';
-        el.judul.value = ''; el.jenis.value = ''; el.kategori.value = ''; el.link.value = '';
+        el.judul.value = ''; el.jenis.value = ''; el.link.value = '';
         bersihkanGalat();
     }
 
@@ -24,7 +24,7 @@
         $('btnBatal').style.display = '';
         $('btnSimpanTeks').textContent = 'Unggah perubahan';
         $('formTitle').textContent = 'Ubah surat';
-        el.judul.value = r.judul || r.perihal || ''; el.jenis.value = r.jenis_kode && r.jenis_kode !== '-' ? r.jenis_kode : ''; el.kategori.value = r.kategori || ''; el.link.value = r.link_drive || '';
+        el.judul.value = r.judul || r.perihal || ''; el.jenis.value = r.kategori ? 'k:' + r.kategori : (r.jenis_kode && r.jenis_kode !== '-' ? 'j:' + r.jenis_kode : ''); el.link.value = r.link_drive || '';
         bersihkanGalat();
         $('formPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -33,7 +33,7 @@
         ev.preventDefault();
         bersihkanGalat();
         if (!el.judul.value.trim()) { el.judul.classList.add('bad'); el.judul.focus(); toast('Isi judul surat terlebih dahulu.', true); return; }
-        if (!el.jenis.value && !el.kategori.value) { el.jenis.classList.add('bad'); el.kategori.classList.add('bad'); el.jenis.focus(); toast('Pilih jenis surat atau kategori.', true); return; }
+        if (!el.jenis.value) { el.jenis.classList.add('bad'); el.jenis.focus(); toast('Pilih jenis dokumen terlebih dahulu.', true); return; }
         const link = el.link.value.trim();
         if (!link) { el.link.classList.add('bad'); el.link.focus(); toast('Link Google Drive wajib diisi.', true); return; }
         if (!/^https:\/\/(drive|docs)\.google\.com\//i.test(link)) {
@@ -42,7 +42,7 @@
         }
         const btn = $('btnSimpan'); btn.disabled = true;
         try {
-            const d = await api(API, { aksi: editId ? 'ubah' : 'tambah', id: editId, judul: el.judul.value, jenis: el.jenis.value, kategori: el.kategori.value, link_drive: link });
+            const d = await api(API, { aksi: editId ? 'ubah' : 'tambah', id: editId, judul: el.judul.value, jenis: el.jenis.value.startsWith('j:') ? el.jenis.value.slice(2) : '', kategori: el.jenis.value.startsWith('k:') ? el.jenis.value.slice(2) : '', link_drive: link });
             const judul = el.judul.value.trim();
             if (editId) { sukses(judul, true); return; }
             idBaru = d.id;
@@ -67,9 +67,6 @@
     $('suksesLapis').addEventListener('click', (e) => { if (e.target === $('suksesLapis') && !editId) tutupSukses(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('suksesLapis').hidden && !editId) tutupSukses(); });
     $('btnBatal').addEventListener('click', () => { if (editId) window.location.href = 'data_surat.html'; else keModeTambah(); });
-    // Pilih salah satu: memilih jenis mengosongkan kategori, dan sebaliknya
-    el.jenis.addEventListener('change', () => { if (el.jenis.value) el.kategori.value = ''; });
-    el.kategori.addEventListener('change', () => { if (el.kategori.value) el.jenis.value = ''; });
     $('btnReset').addEventListener('click', () => keModeTambah());
 
     $('btnBatalNomor').addEventListener('click', async () => {
@@ -87,8 +84,10 @@
     async function isiJenis() {
         try {
             const o = await api(API + '?aksi=opsi');
-            el.kategori.insertAdjacentHTML('beforeend', o.kategori.map((x) => '<option value="' + App.esc(x.kode) + '">' + App.esc(x.nama) + '</option>').join(''));
-            el.jenis.insertAdjacentHTML('beforeend', o.jenis.map((x) => '<option value="' + App.esc(x.kode) + '">' + App.esc(x.nama) + '</option>').join(''));
+            const pilih = (v, x) => '<option value="' + v + App.esc(x.kode) + '">' + App.esc(x.nama) + '</option>';
+            el.jenis.insertAdjacentHTML('beforeend',
+                '<optgroup label="Produk hukum">' + o.kategori.map((x) => pilih('k:', x)).join('') + '</optgroup>' +
+                '<optgroup label="Surat">' + o.jenis.map((x) => pilih('j:', x)).join('') + '</optgroup>');
         } catch (e) { toast(e.message, true); }
     }
 

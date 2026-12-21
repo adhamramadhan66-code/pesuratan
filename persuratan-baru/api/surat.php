@@ -124,8 +124,9 @@ try {
             case 'opsi':
                 $tahun = array_map('intval', $pdo->query('SELECT DISTINCT tahun FROM surat ORDER BY tahun DESC')->fetchAll(PDO::FETCH_COLUMN));
                 if (!in_array((int) date('Y'), $tahun, true)) array_unshift($tahun, (int) date('Y'));
+                // 'Peraturan rektor' (PR) dikeluarkan dari daftar jenis: sekarang berada di kelompok Produk hukum (kategori).
                 // Satu-satunya daftar jenis surat untuk semua halaman (Upload, filter Data Surat, Beranda, Jelajah); n = jumlah surat.
-                $jenis = $pdo->query('SELECT j.kode, j.nama, COUNT(s.id) AS n FROM jenis_surat j LEFT JOIN surat s ON s.jenis_kode = j.kode GROUP BY j.kode, j.nama ORDER BY j.nama')->fetchAll();
+                $jenis = $pdo->query('SELECT j.kode, j.nama, COUNT(s.id) AS n FROM jenis_surat j LEFT JOIN surat s ON s.jenis_kode = j.kode WHERE j.kode <> \'PR\' GROUP BY j.kode, j.nama ORDER BY j.nama')->fetchAll();
                 foreach ($jenis as &$j) $j['n'] = (int) $j['n'];
                 unset($j);
                 $tanpa = (int) $pdo->query("SELECT COUNT(*) FROM surat WHERE jenis_kode NOT IN (SELECT kode FROM jenis_surat)")->fetchColumn();

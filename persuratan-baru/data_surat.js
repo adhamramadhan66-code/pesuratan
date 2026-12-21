@@ -68,18 +68,14 @@
     $('dsQ').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(dariAwal, 300); });
     ['dsStatus', 'dsTahunDari', 'dsTahunSampai', 'dsUrut', 'dsPerHal', 'dsDari', 'dsSampai'].forEach((id) => $(id).addEventListener('change', dariAwal));
     $('dsReset').addEventListener('click', () => {
-        dipilih.clear(); katDipilih.clear(); document.querySelectorAll('#dsJenis input, #dsKategori input').forEach((c) => { c.checked = false; });
+        dipilih.clear(); katDipilih.clear(); document.querySelectorAll('#dsJenis input').forEach((c) => { c.checked = false; });
         ['dsQ', 'dsStatus', 'dsTahunDari', 'dsTahunSampai', 'dsDari', 'dsSampai'].forEach((id) => { $(id).value = ''; });
         dariAwal();
     });
     $('dsJenis').addEventListener('change', (e) => {
         const c = e.target.closest('input[type="checkbox"]'); if (!c) return;
-        if (c.checked) dipilih.add(c.value); else dipilih.delete(c.value);
-        dariAwal();
-    });
-    $('dsKategori').addEventListener('change', (e) => {
-        const c = e.target.closest('input[type="checkbox"]'); if (!c) return;
-        if (c.checked) katDipilih.add(c.value); else katDipilih.delete(c.value);
+        const st = c.dataset.k ? katDipilih : dipilih;
+        if (c.checked) st.add(c.value); else st.delete(c.value);
         dariAwal();
     });
     $('dsNomor').addEventListener('click', (e) => {
@@ -97,10 +93,11 @@
         if (URL_AWAL.get('tahun')) { $('dsTahunDari').dataset.awal = URL_AWAL.get('tahun'); $('dsTahunSampai').dataset.awal = URL_AWAL.get('tahun'); }
         try {
             const o = await api(API + '?aksi=opsi');
-            $('dsKategori').innerHTML = o.kategori.map((j) => '<label class="ds-opsi"><input type="checkbox" value="' + esc(j.kode) + '"' + (katDipilih.has(j.kode) ? ' checked' : '') + '><span>' + esc(j.nama) + '</span><em>' + j.n + '</em></label>').join('');
             const jenis = o.jenis.slice();
             if (o.tanpa_jenis) jenis.push({ kode: '-', nama: 'Tanpa jenis', n: o.tanpa_jenis });
-            $('dsJenis').innerHTML = jenis.map((j) => '<label class="ds-opsi"><input type="checkbox" value="' + esc(j.kode) + '"' + (dipilih.has(j.kode) ? ' checked' : '') + '><span>' + esc(j.nama) + '</span><em>' + j.n + '</em></label>').join('');
+            const opsi = (j, kat) => '<label class="ds-opsi"><input type="checkbox" value="' + esc(j.kode) + '"' + (kat ? ' data-k="1"' : '') + ((kat ? katDipilih : dipilih).has(j.kode) ? ' checked' : '') + '><span>' + esc(j.nama) + '</span><em>' + j.n + '</em></label>';
+            $('dsJenis').innerHTML = '<div class="ds-grup">Produk hukum</div>' + o.kategori.map((j) => opsi(j, true)).join('') +
+                '<div class="ds-grup">Surat</div>' + jenis.map((j) => opsi(j, false)).join('');
             const th = o.tahun.map((t) => '<option value="' + t + '">' + t + '</option>').join('');
             $('dsTahunDari').insertAdjacentHTML('beforeend', th); $('dsTahunSampai').insertAdjacentHTML('beforeend', th);
             if ($('dsTahunDari').dataset.awal) { $('dsTahunDari').value = $('dsTahunDari').dataset.awal; $('dsTahunSampai').value = $('dsTahunSampai').dataset.awal; }
