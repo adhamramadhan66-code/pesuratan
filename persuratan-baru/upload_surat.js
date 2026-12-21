@@ -4,7 +4,7 @@
     const API = 'api/surat.php';
     const el = { judul: $('f_judul'), jenis: $('f_jenis'), tanggal: $('f_tanggal'), link: $('f_link') };
     const hariIni = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-    el.tanggal.max = hariIni();
+    el.tanggal.max = hariIni(); el.tanggal.value = hariIni();
     let editId = null, idBaru = 0;
 
     const bersihkanGalat = () => document.querySelectorAll('.bad').forEach((e) => e.classList.remove('bad'));
