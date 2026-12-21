@@ -47,14 +47,14 @@
                                 <input type="text" id="f_judul" maxlength="255" placeholder="Contoh: Undangan Forum PMB dan Pengelolaan Magang" required>
                             </div>
                             <div class="field full">
-                                <label for="f_jenis">Jenis surat <span class="wajib" title="Wajib dipilih">*</span></label>
-                                <select id="f_jenis" required><option value="">Pilih jenis surat…</option></select>
-                                <span class="help">Daftar jenis yang sama dipakai di filter Data Surat, Beranda, dan Jelajah.</span>
+                                <label for="f_jenis">Jenis surat <span class="wajib" title="Pilih jenis surat atau kategori">*</span></label>
+                                <select id="f_jenis"><option value="">Pilih jenis surat…</option></select>
+                                <span class="help">Pilih salah satu: <b>Jenis surat</b> atau <b>Kategori</b> di bawahnya (memilih yang satu mengosongkan yang lain).</span>
                             </div>
                             <div class="field full">
-                                <label for="f_kategori">Kategori <span class="muted">(opsional)</span></label>
-                                <select id="f_kategori"><option value="">Tanpa kategori (surat biasa)</option></select>
-                                <span class="help">Isi bila surat ini produk hukum, misalnya Keputusan Rektor atau SOP. Dipakai untuk filter &quot;Kategori&quot; di Data Surat.</span>
+                                <label for="f_kategori">Kategori <span class="wajib" title="Pilih jenis surat atau kategori">*</span></label>
+                                <select id="f_kategori"><option value="">Pilih kategori…</option></select>
+                                <span class="help">Untuk produk hukum, misalnya Keputusan Rektor atau SOP. Dipakai untuk filter &quot;Kategori&quot; di Data Surat.</span>
                             </div>
                             <div class="field full">
                                 <label for="f_link">Link Google Drive <span class="wajib" title="Wajib diisi">*</span></label>
@@ -76,7 +76,7 @@
 
     <div class="toast" id="toast" role="status"></div>
 
-    <script src="app.js?v=18"></script>
+    <script src="app.js?v=19"></script>
     <script src="login-modal.js?v=6"></script>
     <script src="profil.js?v=3"></script>
     <div class="sukses-lapis" id="suksesLapis" hidden role="dialog" aria-modal="true" aria-labelledby="suksesJudul">
@@ -94,7 +94,7 @@
             </div>
         </div>
     </div>
-    <script src="upload_surat.js?v=8"></script>
+    <script src="upload_surat.js?v=9"></script>
     <script src="ui.js?v=1"></script>
 </body>
 </html>

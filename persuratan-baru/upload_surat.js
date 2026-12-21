@@ -24,7 +24,7 @@
         $('btnBatal').style.display = '';
         $('btnSimpanTeks').textContent = 'Unggah perubahan';
         $('formTitle').textContent = 'Ubah surat';
-        el.judul.value = r.judul || r.perihal || ''; el.jenis.value = r.jenis_kode || ''; el.kategori.value = r.kategori || ''; el.link.value = r.link_drive || '';
+        el.judul.value = r.judul || r.perihal || ''; el.jenis.value = r.jenis_kode && r.jenis_kode !== '-' ? r.jenis_kode : ''; el.kategori.value = r.kategori || ''; el.link.value = r.link_drive || '';
         bersihkanGalat();
         $('formPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -33,7 +33,7 @@
         ev.preventDefault();
         bersihkanGalat();
         if (!el.judul.value.trim()) { el.judul.classList.add('bad'); el.judul.focus(); toast('Isi judul surat terlebih dahulu.', true); return; }
-        if (!el.jenis.value) { el.jenis.classList.add('bad'); el.jenis.focus(); toast('Pilih jenis surat terlebih dahulu.', true); return; }
+        if (!el.jenis.value && !el.kategori.value) { el.jenis.classList.add('bad'); el.kategori.classList.add('bad'); el.jenis.focus(); toast('Pilih jenis surat atau kategori.', true); return; }
         const link = el.link.value.trim();
         if (!link) { el.link.classList.add('bad'); el.link.focus(); toast('Link Google Drive wajib diisi.', true); return; }
         if (!/^https:\/\/(drive|docs)\.google\.com\//i.test(link)) {
@@ -67,6 +67,9 @@
     $('suksesLapis').addEventListener('click', (e) => { if (e.target === $('suksesLapis') && !editId) tutupSukses(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('suksesLapis').hidden && !editId) tutupSukses(); });
     $('btnBatal').addEventListener('click', () => { if (editId) window.location.href = 'data_surat.html'; else keModeTambah(); });
+    // Pilih salah satu: memilih jenis mengosongkan kategori, dan sebaliknya
+    el.jenis.addEventListener('change', () => { if (el.jenis.value) el.kategori.value = ''; });
+    el.kategori.addEventListener('change', () => { if (el.kategori.value) el.jenis.value = ''; });
     $('btnReset').addEventListener('click', () => keModeTambah());
 
     $('btnBatalNomor').addEventListener('click', async () => {

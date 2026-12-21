@@ -26,7 +26,7 @@
         document.title = judul + ' | Persuratan TSU';
         $('dtJudul').textContent = judul;
         $('dtMateri').textContent = judul.toUpperCase();
-        $('dtKrumJenis').textContent = r.jenis_nama || 'Surat';
+        $('dtKrumJenis').textContent = r.jenis_nama || r.kategori_nama || 'Surat';
         $('dtSub').textContent = (r.jenis_nama || 'Surat') + ' · Diunggah ' + tglIndo(r.tanggal_surat);
         const b = $('dtBadge'); b.className = 'sr-st dt-badge ' + (berlaku ? 'berlaku' : 'tidak'); b.textContent = berlaku ? 'Masih berlaku' : 'Tidak berlaku';
         $('dtStatusTeks').textContent = berlaku ? 'Surat ini masih berlaku. Belum ada pencabutan atau penggantian yang dicatat admin.' : 'Surat ini sudah dinyatakan tidak berlaku oleh admin. Gunakan hanya sebagai arsip.';
@@ -38,7 +38,7 @@
         if (t.pratinjau) $('dtFrame').src = t.pratinjau; else $('dtFrame').parentNode.innerHTML = '<p class="galeri-kosong">Belum ada file untuk surat ini.</p>';
 
         $('dtMeta').innerHTML =
-            baris('Jenis surat', esc(r.jenis_nama || '-')) + (r.kategori_nama ? baris('Kategori', esc(r.kategori_nama)) : '') + baris('Kode jenis', esc(r.jenis_kode && r.jenis_kode !== '-' ? r.jenis_kode : '-')) +
+            (r.jenis_nama ? baris('Jenis surat', esc(r.jenis_nama)) : '') + (r.kategori_nama ? baris('Kategori', esc(r.kategori_nama)) : '') + (r.jenis_nama ? baris('Kode jenis', esc(r.jenis_kode)) : '') +
             baris('Judul', esc(judul)) + baris('Tahun', esc(r.tahun)) + baris('Tanggal upload', esc(tglIndo(r.tanggal_surat))) +
             baris('Status', berlaku ? 'Masih berlaku' : 'Tidak berlaku') +
             baris('Sumber', r.link_drive ? '<a href="' + esc(r.link_drive) + '" target="_blank" rel="noopener">Google Drive</a>' : 'Arsip lokal') +

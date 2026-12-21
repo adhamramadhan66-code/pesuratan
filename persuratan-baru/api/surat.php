@@ -67,19 +67,29 @@ function baca_form(PDO $pdo, array $in): array
     // Upload Surat memakai Judul + Jenis surat + Link Google Drive. Kolom lain (wajib di database) diisi nilai bawaan.
     $d = ['judul' => teks($in['judul'] ?? '')];
     if ($d['judul'] === '') return [null, 'Judul surat wajib diisi.'];
+    // Pilih salah satu: Jenis surat ATAU Kategori (boleh keduanya, tetapi minimal satu).
     $d['jenis'] = teks($in['jenis'] ?? '', 10);
-    if ($d['jenis'] === '') return [null, 'Jenis surat wajib dipilih.'];
-    $ada = $pdo->prepare('SELECT COUNT(*) FROM jenis_surat WHERE kode = ?');
-    $ada->execute([$d['jenis']]);
-    if (!$ada->fetchColumn()) return [null, 'Jenis surat tidak dikenal.'];
     $d['kategori'] = teks($in['kategori'] ?? '', 30);
     if ($d['kategori'] !== '' && !isset(KATEGORI[$d['kategori']])) return [null, 'Kategori tidak dikenal.'];
+    if ($d['jenis'] === '' && $d['kategori'] === '') return [null, 'Pilih jenis surat atau kategori.'];
+    if ($d['jenis'] === '') $d['jenis'] = '-';   // hanya berkategori: tanpa jenis
+    else {
+        $ada = $pdo->prepare('SELECT COUNT(*) FROM jenis_surat WHERE kode = ?');
+        $ada->execute([$d['jenis']]);
+        if (!$ada->fetchColumn()) return [null, 'Jenis surat tidak dikenal.'];
+    }
     if ($d['kategori'] === '' && $d['jenis'] === 'PR') $d['kategori'] = 'peraturan-rektor';   // jenis Peraturan rektor otomatis berkategori sama
     $link = link_drive_bersih($in['link_drive'] ?? '');
     if ($link === null) return [null, 'Link harus berupa tautan Google Drive (https://drive.google.com/...).'];
     if ($link === '') return [null, 'Link Google Drive wajib diisi.'];
     $d['link_drive'] = $link;
     return [$d, null];
+}
+
+function tambah_kat(array $rows): array
+{
+    foreach ($rows as &$r) $r['kategori_nama'] = KATEGORI[$r['kategori']] ?? '';
+    return $rows;
 }
 
 const KOLOM_LIST = 'id, nomor_surat, judul, tanggal_surat, perihal, kode_tujuan, jenis_kode, unit_kode, tahun, bulan, nomor_urut, file_nama, link_drive, status_berlaku, kategori,
@@ -159,7 +169,7 @@ try {
                 $c = $pdo->prepare("SELECT COUNT(*) FROM surat$where");
                 $c->execute($p);
                 $thn = array_map('intval', $pdo->query('SELECT DISTINCT tahun FROM surat ORDER BY tahun DESC')->fetchAll(PDO::FETCH_COLUMN));
-                keluar(['surat' => $s->fetchAll(), 'total' => (int) $c->fetchColumn(), 'daftar_tahun' => $thn]);
+                keluar(['surat' => tambah_kat($s->fetchAll()), 'total' => (int) $c->fetchColumn(), 'daftar_tahun' => $thn]);
 
             case 'terbaru':
                 // Surat terbaru pada rentang tanggal, dengan filter (dipakai kotak "Surat terbaru" di dashboard).
@@ -174,7 +184,7 @@ try {
                 $s->execute($p);
                 $c = $pdo->prepare('SELECT COUNT(*) FROM surat WHERE ' . implode(' AND ', $w));
                 $c->execute($p);
-                keluar(['surat' => $s->fetchAll(), 'total' => (int) $c->fetchColumn()]);
+                keluar(['surat' => tambah_kat($s->fetchAll()), 'total' => (int) $c->fetchColumn()]);
 
             case 'statistik':
                 $dari   = tanggal_valid($_GET['dari'] ?? '')   ?? date('Y-m-01');

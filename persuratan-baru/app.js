@@ -253,7 +253,7 @@
     function buatKartu(r) {
         const judul = r.judul || r.perihal || r.nomor_surat;
         return '<a class="sr" href="surat.html?id=' + encodeURIComponent(r.id) + '">' +
-            '<span class="sr-meta">' + esc(r.jenis_nama || 'Surat') + ' &middot; Diunggah ' + esc(tglIndo(r.tanggal_surat)) + '</span>' +
+            '<span class="sr-meta">' + esc(r.jenis_nama || r.kategori_nama || 'Surat') + ' &middot; Diunggah ' + esc(tglIndo(r.tanggal_surat)) + '</span>' +
             '<span class="sr-judul">' + esc(judul) + '</span>' + labelStatus(r) + '</a>';
     }
 
