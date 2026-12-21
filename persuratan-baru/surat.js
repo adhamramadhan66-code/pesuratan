@@ -12,9 +12,10 @@
         const m = String(link).match(/docs\.google\.com\/(document|spreadsheets|presentation)\//);
         if (m) {
             const dasar = 'https://docs.google.com/' + m[1] + '/d/' + fid;
-            return { unduh: dasar + (m[1] === 'presentation' ? '/export/pdf' : '/export?format=pdf'), pratinjau: dasar + '/preview' };
+            const pdf = dasar + (m[1] === 'presentation' ? '/export/pdf' : '/export?format=pdf');
+            return { unduh: pdf, buka: pdf, pratinjau: dasar + '/preview' };
         }
-        return { unduh: 'https://drive.google.com/uc?export=download&id=' + fid, pratinjau: 'https://drive.google.com/file/d/' + fid + '/preview' };
+        return { unduh: 'https://drive.google.com/uc?export=download&id=' + fid, buka: 'https://drive.google.com/uc?export=view&id=' + fid, pratinjau: 'https://drive.google.com/file/d/' + fid + '/preview' };
     }
 
     const baris = (k, v) => '<tr><th scope="row">' + k + '</th><td>' + v + '</td></tr>';
@@ -22,7 +23,7 @@
     function tampil() {
         const judul = r.judul || r.perihal || 'Surat';
         const berlaku = +r.status_berlaku !== 0;
-        const t = r.link_drive ? tautan(r.link_drive) : { unduh: +r.ada_file ? App.unduhUrl(r) : '', pratinjau: +r.ada_file ? 'api/arsip.php?aksi=file&id=' + r.id : '' };
+        const t = r.link_drive ? tautan(r.link_drive) : { unduh: +r.ada_file ? App.unduhUrl(r) : '', buka: +r.ada_file ? 'api/arsip.php?aksi=file&id=' + r.id : '', pratinjau: +r.ada_file ? 'api/arsip.php?aksi=file&id=' + r.id : '' };
         document.title = judul + ' | Jaringan Dokumentasi TSU';
         $('dtJudul').textContent = judul;
         $('dtMateri').textContent = judul.toUpperCase();
@@ -33,6 +34,7 @@
         if ($('dtToggle')) $('dtToggle').textContent = berlaku ? 'Tandai tidak berlaku' : 'Tandai masih berlaku';
 
         ['dtUnduh', 'dtUnduh2'].forEach((i) => { $(i).href = t.unduh || '#'; if (!t.unduh) $(i).setAttribute('aria-disabled', 'true'); });
+        ['dtBuka', 'dtBuka2'].forEach((i) => { if (t.buka) $(i).href = t.buka; else $(i).hidden = true; });
         if (t.pratinjau) $('dtFrame').src = t.pratinjau; else $('dtFrame').parentNode.innerHTML = '<p class="galeri-kosong">Belum ada file untuk surat ini.</p>';
 
         $('dtMeta').innerHTML =
