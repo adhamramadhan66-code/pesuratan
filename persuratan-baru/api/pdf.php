@@ -16,6 +16,17 @@ if (!$r) { http_response_code(404); header('Content-Type: text/plain; charset=ut
 $link = (string) $r['link_drive'];
 if ($link === '') { header('Location: arsip.php?aksi=file&id=' . $id); exit; }   // arsip lama di server
 
+// Tanpa ?raw=1: tampilkan halaman pembungkus berisi PDF tertanam (seperti JDIH), supaya
+// pengelola unduhan (mis. Free Download Manager) tidak mencegat file PDF mentah di tab.
+if (!isset($_GET['raw'])) {
+    header('Content-Type: text/html; charset=utf-8');
+    $jdl = htmlspecialchars((string) $r['judul'], ENT_QUOTES, 'UTF-8');
+    echo '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+       . '<title>' . $jdl . '</title><style>html,body{margin:0;height:100%;background:#323639}iframe{border:0;width:100%;height:100%;display:block}</style></head>'
+       . '<body><iframe src="pdf.php?id=' . $id . '&amp;raw=1" title="' . $jdl . '"></iframe></body></html>';
+    exit;
+}
+
 if (!preg_match('~/d/([A-Za-z0-9_-]{10,})~', $link, $m) && !preg_match('~[?&]id=([A-Za-z0-9_-]{10,})~', $link, $m)) { header('Location: ' . $link); exit; }
 $fid = $m[1];
 $cadangan = 'https://drive.google.com/file/d/' . $fid . '/view';
