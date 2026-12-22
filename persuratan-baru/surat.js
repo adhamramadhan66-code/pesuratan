@@ -31,14 +31,14 @@
         $('dtKrumJenis').textContent = r.jenis_nama || r.kategori_nama || 'Surat';
         $('dtSub').textContent = (r.jenis_nama || 'Surat') + ' · ' + tglIndo(r.tanggal_surat);
         const b = $('dtBadge'); b.className = 'sr-st dt-badge ' + (berlaku ? 'berlaku' : 'tidak'); b.textContent = berlaku ? 'Masih berlaku' : 'Tidak berlaku';
-        $('dtStatusTeks').textContent = berlaku ? 'Surat ini masih berlaku. Belum ada pencabutan atau penggantian yang dicatat admin.' : 'Surat ini sudah dinyatakan tidak berlaku oleh admin. Gunakan hanya sebagai arsip.';
+        $('dtStatusTeks').textContent = berlaku ? 'Masih berlaku' : 'Tidak berlaku';
         const cat = $('dtCatatan'); cat.textContent = r.catatan_status || ''; cat.hidden = !r.catatan_status;
         if ($('dtCatatanIn') && document.activeElement !== $('dtCatatanIn')) $('dtCatatanIn').value = r.catatan_status || '';
         if ($('dtToggle')) $('dtToggle').textContent = berlaku ? 'Tandai tidak berlaku' : 'Tandai masih berlaku';
 
         if (!fileSiap) {   // tombol file & pratinjau cukup disiapkan sekali (tampil() dipanggil lagi setelah status/keterangan diubah)
             fileSiap = true;
-            ['dtUnduh', 'dtUnduh2'].forEach((i) => { $(i).href = t.unduh || '#'; if (!t.unduh) $(i).setAttribute('aria-disabled', 'true'); });
+            ['dtUnduh'].forEach((i) => { $(i).href = t.unduh || '#'; if (!t.unduh) $(i).setAttribute('aria-disabled', 'true'); });
             ['dtBuka', 'dtBuka2'].forEach((i) => { if (t.buka) $(i).href = t.buka; else $(i).hidden = true; });
             if (t.pratinjau) $('dtFrame').src = /^api\/pdf\.php/.test(t.buka || '') ? t.buka + '&embed=1' : t.pratinjau; else $('dtFrame').parentNode.innerHTML = '<p class="galeri-kosong">Belum ada file untuk surat ini.</p>';
         }
@@ -63,9 +63,8 @@
             const d = await api(API + '?aksi=terkait&id=' + id);
             if ($('dtHub') && !$('dtHub').options.length) $('dtHub').innerHTML = Object.entries(d.hubungan).map(([k, v]) => '<option value="' + k + '">' + esc(v) + '</option>').join('');
             $('dtTerkait').innerHTML = d.terkait.length ? d.terkait.map((x) =>
-                '<div class="dt-rel"><a class="sr" href="surat.html?id=' + x.id + '"><span class="sr-meta">' + esc(x.label) + '</span>' +
-                '<span class="sr-judul">' + esc(x.judul) + '</span>' + App.labelStatus(x) + '</a>' +
-                (App.admin ? '<button type="button" class="dt-hapus-rel" data-rel="' + x.rel_id + '" title="Lepas hubungan" aria-label="Lepas hubungan">&times;</button>' : '') + '</div>').join('')
+                '<p class="dt-rel"><span class="dt-rel-label">' + esc(x.label) + ':</span> <a href="surat.html?id=' + x.id + '">' + esc(x.judul) + '</a>' +
+                (App.admin ? '<button type="button" class="dt-hapus-rel" data-rel="' + x.rel_id + '" title="Lepas hubungan" aria-label="Lepas hubungan">&times;</button>' : '') + '</p>').join('')
                 : '<p class="muted">Belum ada surat terkait.</p>';
         } catch (e) { /* abaikan */ }
     }
@@ -98,7 +97,7 @@
         catch (er) { toast(er.message, true); }
     });
     if ($('dtCatatanSimpan')) $('dtCatatanSimpan').addEventListener('click', async () => {
-        try { const c = $('dtCatatanIn').value.trim(); await api(API, { aksi: 'status', id: r.id, catatan: c }); r.catatan_status = c; tampil(); toast('Keterangan status disimpan'); }
+        try { const c = $('dtCatatanIn').value.trim(); await api(API, { aksi: 'status', id: r.id, catatan: c }); r.catatan_status = c; tampil(); toast('Alasan disimpan'); }
         catch (er) { toast(er.message, true); }
     });
 
