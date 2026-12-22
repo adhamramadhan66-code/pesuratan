@@ -295,3 +295,10 @@ body { background: var(--bg-color); }
 .dt-rel a { color: var(--link, #1d6fd1); text-decoration: none; }
 .dt-rel a:hover { text-decoration: underline; }
 .dt-terkait .dt-hapus-rel { top: -.1rem; }
+
+/* Surat terkait (rekomendasi): teks sederhana seperti JDIH */
+.dt-rek { display: block; padding: .65rem 0; border-bottom: 1px solid var(--border-color); text-decoration: none; }
+.dt-rek:last-child { border-bottom: 0; }
+.dt-rek-meta { display: block; font-size: .8rem; color: var(--text-muted); }
+.dt-rek-judul { display: block; font-weight: 600; color: var(--link, #1d6fd1); line-height: 1.4; }
+.dt-rek:hover .dt-rek-judul { text-decoration: underline; }

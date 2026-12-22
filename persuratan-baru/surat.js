@@ -52,50 +52,26 @@
         $('dtInput').textContent = 'Tanggal surat ' + tglIndo(r.tanggal_surat);
         $('dtUbah').href = 'upload_surat.html?ubah=' + r.id;
         $('dtHero').hidden = false; $('dtIsi').hidden = false; $('dtPesan').hidden = true;
-        if (App.admin) { ['dtAdmin', 'dtTerkaitAdmin', 'dtUbah', 'dtHapus'].forEach((i) => { if ($(i)) $(i).hidden = false; }); }
+        if (App.admin) { ['dtAdmin', 'dtUbah', 'dtHapus'].forEach((i) => { if ($(i)) $(i).hidden = false; }); }
         if (window.lucide) lucide.createIcons();
     }
 
-    // Surat terkait: diisi admin (hubungan dua arah, label menyesuaikan)
-    let pilih = null;   // surat yang dipilih admin dari hasil pencarian
+    // Surat terkait = rekomendasi otomatis: surat lain dengan kategori (atau jenis) yang sama
     async function terkait() {
         try {
-            const d = await api(API + '?aksi=terkait&id=' + id);
-            if ($('dtHub') && !$('dtHub').options.length) $('dtHub').innerHTML = Object.entries(d.hubungan).map(([k, v]) => '<option value="' + k + '">' + esc(v) + '</option>').join('');
-            $('dtTerkait').innerHTML = d.terkait.length ? d.terkait.map((x) =>
-                '<p class="dt-rel"><span class="dt-rel-label">' + esc(x.label) + ':</span> <a href="surat.html?id=' + x.id + '">' + esc(x.judul) + '</a>' +
-                (App.admin ? '<button type="button" class="dt-hapus-rel" data-rel="' + x.rel_id + '" title="Lepas hubungan" aria-label="Lepas hubungan">&times;</button>' : '') + '</p>').join('')
+            const p = new URLSearchParams({ aksi: 'daftar', limit: 6 });
+            if (r.kategori) p.set('kategori', r.kategori);
+            else if (r.jenis_kode && r.jenis_kode !== '-') p.set('jenis', r.jenis_kode);
+            else { $('dtTerkait').innerHTML = '<p class="muted">Belum ada surat terkait.</p>'; return; }
+            const d = await api(API + '?' + p);
+            const lain = d.surat.filter((x) => x.id !== r.id).slice(0, 5);
+            $('dtTerkait').innerHTML = lain.length ? lain.map((x) =>
+                '<a class="dt-rek" href="surat.html?id=' + x.id + '"><span class="dt-rek-meta">' + esc(x.jenis_nama || x.kategori_nama || 'Surat') + ' &middot; ' + esc(tglIndo(x.tanggal_surat)) + '</span>' +
+                '<span class="dt-rek-judul">' + esc(x.judul) + '</span></a>').join('')
                 : '<p class="muted">Belum ada surat terkait.</p>';
         } catch (e) { /* abaikan */ }
     }
-    if ($('dtTerkait')) $('dtTerkait').addEventListener('click', async (e) => {
-        const b = e.target.closest('[data-rel]'); if (!b) return;
-        if (!confirm('Lepas hubungan dengan surat ini?')) return;
-        try { await api(API, { aksi: 'terkait_hapus', rel_id: +b.dataset.rel }); terkait(); toast('Hubungan dilepas'); } catch (er) { toast(er.message, true); }
-    });
-    let tunda = null;
-    if ($('dtCari')) $('dtCari').addEventListener('input', () => {
-        clearTimeout(tunda); pilih = null; $('dtTambah').disabled = true;
-        const q = $('dtCari').value.trim(); const h = $('dtHasil');
-        if (q.length < 2) { h.hidden = true; return; }
-        tunda = setTimeout(async () => {
-            try {
-                const d = await api(API + '?' + new URLSearchParams({ aksi: 'daftar', q, limit: 6 }));
-                const lain = d.surat.filter((x) => x.id !== r.id);
-                h.innerHTML = lain.length ? lain.map((x) => '<button type="button" data-pilih="' + x.id + '" data-judul="' + esc(x.judul) + '">' + esc(x.judul) + ' <small>' + esc(x.jenis_nama || x.kategori_nama || '') + '</small></button>').join('') : '<p class="muted">Tidak ada surat yang cocok.</p>';
-                h.hidden = false;
-            } catch (er) { /* abaikan */ }
-        }, 250);
-    });
-    if ($('dtHasil')) $('dtHasil').addEventListener('click', (e) => {
-        const b = e.target.closest('[data-pilih]'); if (!b) return;
-        pilih = +b.dataset.pilih; $('dtCari').value = b.dataset.judul; $('dtHasil').hidden = true; $('dtTambah').disabled = false;
-    });
-    if ($('dtTambah')) $('dtTambah').addEventListener('click', async () => {
-        if (!pilih) return;
-        try { await api(API, { aksi: 'terkait_tambah', id: r.id, terkait_id: pilih, hubungan: $('dtHub').value }); pilih = null; $('dtCari').value = ''; $('dtTambah').disabled = true; terkait(); toast('Surat terkait ditambahkan'); }
-        catch (er) { toast(er.message, true); }
-    });
+
     if ($('dtCatatanSimpan')) $('dtCatatanSimpan').addEventListener('click', async () => {
         try { const c = $('dtCatatanIn').value.trim(); await api(API, { aksi: 'status', id: r.id, catatan: c }); r.catatan_status = c; tampil(); toast('Alasan disimpan'); }
         catch (er) { toast(er.message, true); }
