@@ -35,18 +35,20 @@ if (!isset($_GET['raw'])) {
     $jdl = htmlspecialchars((string) $r['judul'], ENT_QUOTES, 'UTF-8');
     $raw = json_encode('pdf.php?id=' . $id . '&raw=1');
     $cad = json_encode($cadangan);
+    $bar = isset($_GET['embed']) ? '' : '<div id="bar">' . $jdl . '</div>';
     echo '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . $jdl . '</title>'
        . '<style>html,body{margin:0;background:#525659;font-family:system-ui,sans-serif}#bar{position:sticky;top:0;z-index:2;background:#323639;color:#fff;padding:10px 16px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
        . '#st{color:#fff;text-align:center;padding:40px 16px}#st a{color:#8ab4f8}#hal{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 8px}canvas{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4);max-width:100%}</style></head>'
-       . '<body><div id="bar">' . $jdl . '</div><div id="st">Memuat dokumen…</div><div id="hal"></div>'
+       . '<body>' . $bar . '<div id="st">Memuat dokumen…</div><div id="hal"></div>'
        . '<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>'
        . '<script>(async()=>{const box=document.getElementById("hal"),st=document.getElementById("st");'
        . 'try{pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";'
        . 'const res=await fetch(' . $raw . ',{credentials:"same-origin"});if(!res.ok)throw 0;'
        . 'const pdf=await pdfjsLib.getDocument({data:await res.arrayBuffer()}).promise;'
        . 'const w=Math.min(box.clientWidth-16,1000),d=window.devicePixelRatio||1;'
+       . 'const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);e.target.__r();}}),{rootMargin:"800px"});'
        . 'for(let i=1;i<=pdf.numPages;i++){const p=await pdf.getPage(i),sc=w/p.getViewport({scale:1}).width,v=p.getViewport({scale:sc*d}),c=document.createElement("canvas");'
-       . 'c.width=v.width;c.height=v.height;c.style.width=w+"px";c.style.height=(v.height/d)+"px";box.appendChild(c);await p.render({canvasContext:c.getContext("2d"),viewport:v}).promise;if(i===1)st.remove();}'
+       . 'c.style.width=w+"px";c.style.height=(v.height/d)+"px";c.__r=()=>{c.width=v.width;c.height=v.height;p.render({canvasContext:c.getContext("2d"),viewport:v});};box.appendChild(c);io.observe(c);if(i===1)st.remove();}'
        . '}catch(e){st.innerHTML="Tidak bisa menampilkan PDF di sini. <a target=\"_blank\" href=\""+' . $cad . '+"\">Buka di Google Drive</a>";}})();</script></body></html>';
     exit;
 }

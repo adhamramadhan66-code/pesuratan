@@ -34,8 +34,8 @@
         if ($('dtToggle')) $('dtToggle').textContent = berlaku ? 'Tandai tidak berlaku' : 'Tandai masih berlaku';
 
         ['dtUnduh', 'dtUnduh2'].forEach((i) => { $(i).href = t.unduh || '#'; if (!t.unduh) $(i).setAttribute('aria-disabled', 'true'); });
-        ['dtBuka', 'dtBuka2', 'dtPop'].forEach((i) => { if (t.buka) $(i).href = t.buka; else $(i).hidden = true; });
-        if (t.pratinjau) $('dtFrame').src = t.pratinjau; else $('dtFrame').parentNode.innerHTML = '<p class="galeri-kosong">Belum ada file untuk surat ini.</p>';
+        ['dtBuka', 'dtBuka2'].forEach((i) => { if (t.buka) $(i).href = t.buka; else $(i).hidden = true; });
+        if (t.pratinjau) $('dtFrame').src = /^api\/pdf\.php/.test(t.buka || '') ? t.buka + '&embed=1' : t.pratinjau; else $('dtFrame').parentNode.innerHTML = '<p class="galeri-kosong">Belum ada file untuk surat ini.</p>';
 
         $('dtMeta').innerHTML =
             (r.jenis_nama ? baris('Jenis surat', esc(r.jenis_nama)) : '') + (r.kategori_nama ? baris('Kategori', esc(r.kategori_nama)) : '') + (r.jenis_nama ? baris('Kode jenis', esc(r.jenis_kode)) : '') +
