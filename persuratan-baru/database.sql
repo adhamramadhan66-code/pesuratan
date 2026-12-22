@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS surat (
     file_nama        VARCHAR(200) NOT NULL DEFAULT '',
     link_drive       VARCHAR(500) NOT NULL DEFAULT '',
     status_berlaku   TINYINT(1)   NOT NULL DEFAULT 1,
+    catatan_status   VARCHAR(500) NOT NULL DEFAULT '',
     kategori         VARCHAR(30)  NOT NULL DEFAULT '',
     tahap            VARCHAR(16)  NOT NULL DEFAULT 'bernomor',
     tanggal_kirim    DATE NULL,
@@ -188,3 +189,12 @@ INSERT IGNORE INTO unit (kode, nama, urutan) VALUES
   ('PPsT', 'PUSAT PSIKOLOGI TERAPAN', 33),
   ('KUK', 'KANTOR URUSAN KEMAHASISWAAN', 34),
   ('CCDC', 'CHARACTER AND CAREER DEVELOPMENT CENTER', 35);
+
+-- Hubungan antarsurat (diisi admin di halaman detail): terkait, mencabut, mengubah, dasar hukum
+CREATE TABLE IF NOT EXISTS surat_terkait (
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    surat_id   INT         NOT NULL,
+    terkait_id INT         NOT NULL,
+    hubungan   VARCHAR(12) NOT NULL DEFAULT 'terkait',
+    UNIQUE KEY uq_terkait (surat_id, terkait_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

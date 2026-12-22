@@ -198,6 +198,17 @@ SQL);
         $pdo->exec('ALTER TABLE surat ADD COLUMN kategori VARCHAR(30) NOT NULL DEFAULT \'\'');
         $pdo->exec("UPDATE surat SET kategori = 'peraturan-rektor' WHERE jenis_kode = 'PR'");
     }
+    // Catatan status (ditulis admin, mis. "Dicabut dengan Peraturan Rektor No. 5/2026") dan hubungan antarsurat
+    if (!$pdo->query("SHOW COLUMNS FROM surat LIKE 'catatan_status'")->fetch()) {
+        $pdo->exec('ALTER TABLE surat ADD COLUMN catatan_status VARCHAR(500) NOT NULL DEFAULT \'\'');
+    }
+    $pdo->exec('CREATE TABLE IF NOT EXISTS surat_terkait (
+        id        INT AUTO_INCREMENT PRIMARY KEY,
+        surat_id  INT         NOT NULL,
+        terkait_id INT        NOT NULL,
+        hubungan  VARCHAR(12) NOT NULL DEFAULT \'terkait\',
+        UNIQUE KEY uq_terkait (surat_id, terkait_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
     // Jalur surat dipilih di Penomoran: 'disposisi' (lewat Disposisi) atau 'keluar' (langsung ke Surat Keluar).
     if (!$pdo->query("SHOW COLUMNS FROM surat LIKE 'jalur'")->fetch()) {
         $pdo->exec('ALTER TABLE surat ADD COLUMN jalur VARCHAR(10) NOT NULL DEFAULT \'disposisi\' AFTER tahap');

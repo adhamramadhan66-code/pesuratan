@@ -272,3 +272,18 @@ body { background: var(--bg-color); }
 .tab-jelajah a { margin: 0; padding: .5rem 1.25rem; border: 0; border-radius: 999px; color: var(--text-muted); }
 .tab-jelajah a.on { background: var(--c-blue, #1e6fd0); color: #fff; }
 :root[data-theme="light"] .ds-atas .muted { color: #1c3a63; text-shadow: none; font-weight: 500; }
+
+/* Status surat & surat terkait yang diisi admin */
+.dt-catatan { margin: .5rem 0 0; padding: .6rem .8rem; border-left: 3px solid var(--gold, #f0b429); background: var(--surface-2); border-radius: .4rem; font-size: .92rem; line-height: 1.5; white-space: pre-line; }
+.dt-lbl { font-size: .8rem; font-weight: 600; color: var(--text-muted); }
+.dt-admin textarea, .dt-admin input[type="search"], .dt-admin select { width: 100%; box-sizing: border-box; padding: .5rem .65rem; border: 1px solid var(--border-color); border-radius: .5rem; background: var(--card-bg, #fff); color: var(--text-main); font: inherit; font-size: .9rem; }
+.dt-hasil { width: 100%; max-height: 220px; overflow: auto; border: 1px solid var(--border-color); border-radius: .5rem; background: var(--card-bg, #fff); }
+.dt-hasil button { display: block; width: 100%; text-align: left; padding: .5rem .7rem; border: 0; border-bottom: 1px solid var(--border-color); background: none; color: var(--text-main); font: inherit; font-size: .88rem; cursor: pointer; }
+.dt-hasil button:hover { background: var(--surface-2); }
+.dt-hasil small { color: var(--text-muted); margin-left: .3rem; }
+.dt-hasil p { margin: 0; padding: .6rem .7rem; }
+.dt-rel { position: relative; }
+.dt-rel .sr { padding-right: 2rem; }
+.dt-terkait .dt-rel .sr-meta { display: block; font-weight: 600; }
+.dt-hapus-rel { position: absolute; top: .55rem; right: 0; width: 1.6rem; height: 1.6rem; border: 0; border-radius: 50%; background: none; color: var(--text-muted); font-size: 1.2rem; line-height: 1; cursor: pointer; }
+.dt-hapus-rel:hover { background: rgba(220, 38, 38, .12); color: #dc2626; }

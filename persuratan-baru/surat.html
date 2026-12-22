@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="warna.css?v=1">
     <link rel="stylesheet" href="ui.css?v=2">
     <link rel="stylesheet" href="topnav.css?v=8">
-    <link rel="stylesheet" href="jdih.css?v=21">
+    <link rel="stylesheet" href="jdih.css?v=22">
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script>
@@ -51,12 +51,24 @@
             <aside class="dt-kanan">
                 <section class="dt-kartu"><h3>Status surat</h3>
                     <p id="dtStatusTeks" class="dt-materi"></p>
+                    <p id="dtCatatan" class="dt-catatan" hidden></p>
                     <div class="dt-admin" id="dtAdmin" data-admin hidden>
-                        <p class="muted">Hanya admin yang dapat mengubah status.</p>
+                        <p class="muted">Admin: ubah status dan tulis keterangan (misalnya dicabut dengan peraturan apa).</p>
                         <button type="button" class="btn primary sm" id="dtToggle">Tandai tidak berlaku</button>
+                        <label class="dt-lbl" for="dtCatatanIn">Keterangan status</label>
+                        <textarea id="dtCatatanIn" maxlength="500" rows="3" placeholder="Contoh: Dicabut dengan Peraturan Rektor No. 5 Tahun 2026"></textarea>
+                        <button type="button" class="btn putih sm" id="dtCatatanSimpan">Simpan keterangan</button>
                     </div>
                 </section>
-                <section class="dt-kartu"><h3>Surat terkait</h3><div id="dtTerkait" class="dt-terkait"></div></section>
+                <section class="dt-kartu"><h3>Surat terkait</h3><div id="dtTerkait" class="dt-terkait"></div>
+                    <div class="dt-admin" id="dtTerkaitAdmin" data-admin hidden>
+                        <label class="dt-lbl" for="dtCari">Tambah surat terkait</label>
+                        <input type="search" id="dtCari" placeholder="Cari judul surat…" autocomplete="off" maxlength="80">
+                        <div id="dtHasil" class="dt-hasil" hidden></div>
+                        <select id="dtHub" aria-label="Jenis hubungan"></select>
+                        <button type="button" class="btn primary sm" id="dtTambah" disabled>Tambahkan</button>
+                    </div>
+                </section>
             </aside>
         </div>
     </main>
@@ -66,7 +78,7 @@
     <script src="app.js?v=20"></script>
     <script src="login-modal.js?v=6"></script>
     <script src="profil.js?v=3"></script>
-    <script src="surat.js?v=11"></script>
+    <script src="surat.js?v=13"></script>
     <script src="ui.js?v=1"></script>
 </body>
 </html>

@@ -98,10 +98,18 @@ function tambah_kat(array $rows): array
     return $rows;
 }
 
-const KOLOM_LIST = 'id, nomor_surat, judul, tanggal_surat, perihal, kode_tujuan, jenis_kode, unit_kode, tahun, bulan, nomor_urut, file_nama, link_drive, status_berlaku, kategori,
+const KOLOM_LIST = 'id, nomor_surat, judul, tanggal_surat, perihal, kode_tujuan, jenis_kode, unit_kode, tahun, bulan, nomor_urut, file_nama, link_drive, status_berlaku, catatan_status, kategori,
                     (file_arsip <> \'\' OR link_drive <> \'\') AS ada_file,
                     (SELECT j.nama FROM jenis_surat j WHERE j.kode = surat.jenis_kode) AS jenis_nama,
                     (SELECT u.nama FROM unit u WHERE u.kode = surat.unit_kode) AS unit_nama';
+
+/** Jenis hubungan antarsurat: kode => [label dari sisi surat ini, label dari sisi surat yang dihubungkan] */
+const HUBUNGAN = [
+    'terkait'  => ['Terkait', 'Terkait'],
+    'mencabut' => ['Mencabut', 'Dicabut oleh'],
+    'mengubah' => ['Mengubah', 'Diubah oleh'],
+    'dasar'    => ['Dasar hukum', 'Menjadi dasar bagi'],
+];
 
 /** Syarat pencarian bersama: kata kunci (judul) dan rentang tanggal surat (dari / sampai). */
 function syarat_cari(array $g): array
@@ -162,6 +170,23 @@ try {
                 if (!$r) keluar(['error' => 'Surat tidak ditemukan.'], 404);
                 $r['kategori_nama'] = KATEGORI[$r['kategori']] ?? '';
                 keluar(['surat' => $r]);
+
+            case 'terkait':   // surat yang dihubungkan admin, dari dua arah (label disesuaikan)
+                $id = (int) ($_GET['id'] ?? 0);
+                $out = [];
+                foreach ([['surat_id', 'terkait_id', 0], ['terkait_id', 'surat_id', 1]] as [$kiri, $kanan, $arah]) {
+                    $q = $pdo->prepare("SELECT t.id AS rel_id, t.hubungan, s.id, s.judul, s.tanggal_surat, s.status_berlaku, s.kategori,
+                            (SELECT j.nama FROM jenis_surat j WHERE j.kode = s.jenis_kode) AS jenis_nama
+                        FROM surat_terkait t JOIN surat s ON s.id = t.$kanan WHERE t.$kiri = ? ORDER BY t.id");
+                    $q->execute([$id]);
+                    foreach ($q->fetchAll() as $r) {
+                        $r['label'] = (HUBUNGAN[$r['hubungan']] ?? HUBUNGAN['terkait'])[$arah];
+                        $r['kategori_nama'] = KATEGORI[$r['kategori']] ?? '';
+                        $out[] = $r;
+                    }
+                }
+                usort($out, fn($a, $b) => $a['rel_id'] <=> $b['rel_id']);
+                keluar(['terkait' => $out, 'hubungan' => array_map(fn($h) => $h[0], HUBUNGAN)]);
 
             case 'daftar':
                 [$w, $p] = syarat_cari($_GET);
@@ -289,12 +314,33 @@ try {
 
         case 'status':   // admin menandai surat masih berlaku / tidak berlaku
             $id = (int) ($in['id'] ?? 0);
-            $st = $pdo->prepare('UPDATE surat SET status_berlaku = ? WHERE id = ?');
-            $st->execute([!empty($in['berlaku']) ? 1 : 0, $id]);
             $c = $pdo->prepare('SELECT COUNT(*) FROM surat WHERE id = ?');
             $c->execute([$id]);
             if (!$c->fetchColumn()) keluar(['error' => 'Surat tidak ditemukan.'], 404);
-            keluar(['ok' => true, 'berlaku' => !empty($in['berlaku'])]);
+            if (array_key_exists('berlaku', $in)) $pdo->prepare('UPDATE surat SET status_berlaku = ? WHERE id = ?')->execute([!empty($in['berlaku']) ? 1 : 0, $id]);
+            if (array_key_exists('catatan', $in)) {   // catatan status ditulis admin (boleh dikosongkan)
+                $cat = teks($in['catatan'], 500);
+                $pdo->prepare('UPDATE surat SET catatan_status = ? WHERE id = ?')->execute([$cat, $id]);
+            }
+            keluar(['ok' => true]);
+
+        case 'terkait_tambah':   // admin menghubungkan dua surat
+            $id = (int) ($in['id'] ?? 0); $lain = (int) ($in['terkait_id'] ?? 0);
+            $hub = (string) ($in['hubungan'] ?? 'terkait');
+            if ($id === $lain) keluar(['error' => 'Surat tidak bisa dihubungkan dengan dirinya sendiri.'], 422);
+            if (!isset(HUBUNGAN[$hub])) keluar(['error' => 'Jenis hubungan tidak dikenal.'], 422);
+            $c = $pdo->prepare('SELECT COUNT(*) FROM surat WHERE id IN (?, ?)');
+            $c->execute([$id, $lain]);
+            if ((int) $c->fetchColumn() !== 2) keluar(['error' => 'Surat tidak ditemukan.'], 404);
+            $c = $pdo->prepare('SELECT COUNT(*) FROM surat_terkait WHERE (surat_id = ? AND terkait_id = ?) OR (surat_id = ? AND terkait_id = ?)');
+            $c->execute([$id, $lain, $lain, $id]);
+            if ($c->fetchColumn()) keluar(['error' => 'Kedua surat ini sudah dihubungkan.'], 422);
+            $pdo->prepare('INSERT INTO surat_terkait (surat_id, terkait_id, hubungan) VALUES (?, ?, ?)')->execute([$id, $lain, $hub]);
+            keluar(['ok' => true], 201);
+
+        case 'terkait_hapus':
+            $pdo->prepare('DELETE FROM surat_terkait WHERE id = ?')->execute([(int) ($in['rel_id'] ?? 0)]);
+            keluar(['ok' => true]);
 
         case 'hapus':
             $id = (int) ($in['id'] ?? 0);
@@ -302,6 +348,7 @@ try {
             $c->execute([$id]);
             $file = $c->fetchColumn();
             if ($file === false) keluar(['error' => 'Surat tidak ditemukan.'], 404);
+            $pdo->prepare('DELETE FROM surat_terkait WHERE surat_id = ? OR terkait_id = ?')->execute([$id, $id]);
             $pdo->prepare('DELETE FROM surat WHERE id = ?')->execute([$id]);
             if ($file !== '' && preg_match('/^[a-f0-9]{32}\.(pdf|jpg|png)$/', $file)) @unlink(FOLDER_ARSIP . '/' . $file);
             keluar(['ok' => true]);
