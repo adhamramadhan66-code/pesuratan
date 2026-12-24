@@ -66,7 +66,7 @@
             const d = await api(API + '?' + p);
             const lain = d.surat.filter((x) => x.id !== r.id).slice(0, 5);
             $('dtTerkait').innerHTML = lain.length ? lain.map((x) =>
-                '<a class="dt-rek" href="surat.html?id=' + x.id + '"><span class="dt-rek-meta">' + esc(x.jenis_nama || x.kategori_nama || 'Surat') + ' &middot; ' + esc(tglIndo(x.tanggal_surat)) + '</span>' +
+                '<a class="dt-rek" href="surat.html?k=' + x.kode + '"><span class="dt-rek-meta">' + esc(x.jenis_nama || x.kategori_nama || 'Surat') + ' &middot; ' + esc(tglIndo(x.tanggal_surat)) + '</span>' +
                 '<span class="dt-rek-judul">' + esc(x.judul) + '</span></a>').join('')
                 : '<p class="muted">Belum ada surat terkait.</p>';
         } catch (e) { /* abaikan */ }

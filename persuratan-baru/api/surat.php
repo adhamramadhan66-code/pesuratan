@@ -175,7 +175,7 @@ try {
                 $id = (int) ($_GET['id'] ?? 0);
                 $out = [];
                 foreach ([['surat_id', 'terkait_id', 0], ['terkait_id', 'surat_id', 1]] as [$kiri, $kanan, $arah]) {
-                    $q = $pdo->prepare("SELECT t.id AS rel_id, t.hubungan, s.id, s.judul, s.tanggal_surat, s.status_berlaku, s.kategori,
+                    $q = $pdo->prepare("SELECT t.id AS rel_id, t.hubungan, s.id, s.kode, s.judul, s.tanggal_surat, s.status_berlaku, s.kategori,
                             (SELECT j.nama FROM jenis_surat j WHERE j.kode = s.jenis_kode) AS jenis_nama
                         FROM surat_terkait t JOIN surat s ON s.id = t.$kanan WHERE t.$kiri = ? ORDER BY t.id");
                     $q->execute([$id]);
