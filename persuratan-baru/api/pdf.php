@@ -1,20 +1,20 @@
 <?php
 /**
  * Tampilkan PDF surat langsung di tab baru (seperti JDIH UNS), tanpa memaksa unduh.
- *   GET api/pdf.php?id=<id surat>
+ *   GET api/pdf.php?k=<kode acak surat>
  * Server mengambil file dari Google Drive lalu menampilkannya "inline" supaya dibuka oleh penampil PDF peramban.
  * Hanya surat yang ada di database yang bisa diambil (bukan proxy bebas). Bila gagal, dialihkan ke penampil Drive.
  */
 require __DIR__ . '/db.php';
 
-$id = (int) ($_GET['id'] ?? 0);
-$s = db()->prepare('SELECT judul, link_drive FROM surat WHERE id = ?');
-$s->execute([$id]);
+$kd = (string) ($_GET['k'] ?? '');
+$s = db()->prepare('SELECT id, judul, link_drive FROM surat WHERE kode = ? AND kode <> \'\'');
+$s->execute([$kd]);
 $r = $s->fetch();
 if (!$r) { http_response_code(404); header('Content-Type: text/plain; charset=utf-8'); exit('Surat tidak ditemukan.'); }
 
 $link = (string) $r['link_drive'];
-if ($link === '') { header('Location: arsip.php?aksi=file&id=' . $id); exit; }   // arsip lama di server
+if ($link === '') { header('Location: arsip.php?aksi=file&k=' . rawurlencode($kd)); exit; }   // arsip lama di server
 
 if (!preg_match('~/d/([A-Za-z0-9_-]{10,})~', $link, $m) && !preg_match('~[?&]id=([A-Za-z0-9_-]{10,})~', $link, $m)) { header('Location: ' . $link); exit; }
 $fid = $m[1];
@@ -33,7 +33,7 @@ if (preg_match('~docs\.google\.com/(document|spreadsheets|presentation)/~', $lin
 if (!isset($_GET['raw'])) {
     header('Content-Type: text/html; charset=utf-8');
     $jdl = htmlspecialchars((string) $r['judul'], ENT_QUOTES, 'UTF-8');
-    $raw = json_encode('pdf.php?id=' . $id . '&raw=1');
+    $raw = json_encode('pdf.php?k=' . rawurlencode($kd) . '&raw=1');
     $cad = json_encode($cadangan);
     $bar = isset($_GET['embed']) ? '' : '<div id="bar">' . $jdl . '</div>';
     echo '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . $jdl . '</title>'

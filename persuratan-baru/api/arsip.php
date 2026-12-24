@@ -48,7 +48,9 @@ try {
         $aksi = $_GET['aksi'] ?? 'daftar';
 
         if ($aksi === 'file') {
-            $r = ambil_surat($pdo, (int) ($_GET['id'] ?? 0));
+            $ks = $pdo->prepare('SELECT * FROM surat WHERE kode = ? AND kode <> \'\'');
+            $ks->execute([(string) ($_GET['k'] ?? '')]);   // hanya lewat kode acak
+            $r = $ks->fetch() ?: null;
             $path = $r ? FOLDER_ARSIP . '/' . $r['file_arsip'] : '';
             if (!$r || !nama_aman($r['file_arsip']) || !is_file($path)) { http_response_code(404); exit('File tidak ditemukan.'); }
             $ext = pathinfo($r['file_arsip'], PATHINFO_EXTENSION);

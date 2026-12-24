@@ -98,7 +98,7 @@ function tambah_kat(array $rows): array
     return $rows;
 }
 
-const KOLOM_LIST = 'id, nomor_surat, judul, tanggal_surat, perihal, kode_tujuan, jenis_kode, unit_kode, tahun, bulan, nomor_urut, file_nama, link_drive, status_berlaku, catatan_status, kategori,
+const KOLOM_LIST = 'id, kode, nomor_surat, judul, tanggal_surat, perihal, kode_tujuan, jenis_kode, unit_kode, tahun, bulan, nomor_urut, file_nama, link_drive, status_berlaku, catatan_status, kategori,
                     (file_arsip <> \'\' OR link_drive <> \'\') AS ada_file,
                     (SELECT j.nama FROM jenis_surat j WHERE j.kode = surat.jenis_kode) AS jenis_nama,
                     (SELECT u.nama FROM unit u WHERE u.kode = surat.unit_kode) AS unit_nama';
@@ -164,8 +164,8 @@ try {
                         'romawi' => bulan_romawi($bl)]);
 
             case 'detail':
-                $s = $pdo->prepare('SELECT ' . KOLOM_LIST . ' FROM surat WHERE id = ?');
-                $s->execute([(int) ($_GET['id'] ?? 0)]);
+                $s = $pdo->prepare('SELECT ' . KOLOM_LIST . ' FROM surat WHERE kode = ? AND kode <> \'\'');
+                $s->execute([(string) ($_GET['k'] ?? '')]);   // hanya lewat kode acak, bukan nomor urut
                 $r = $s->fetch();
                 if (!$r) keluar(['error' => 'Surat tidak ditemukan.'], 404);
                 $r['kategori_nama'] = KATEGORI[$r['kategori']] ?? '';
@@ -288,6 +288,7 @@ try {
                             judul, tanggal_surat, perihal, link_drive, kategori, status_arsip)
                         VALUES (?, ?, ?, \'A\', ?, \'-\', \'\', ?, ?, ?, ?, ?, \'diarsipkan\')')
                         ->execute([$tahun, $bulan, $urut, $d['jenis'], $d['judul'], $tgl, $d['judul'], $d['link_drive'], $d['kategori']]);
+                    isi_kode_surat($pdo);
                     keluar(['ok' => true, 'id' => (int) $pdo->lastInsertId(), 'tanggal' => $tgl], 201);
                 } catch (PDOException $e) {
                     if ($e->getCode() !== '23000') throw $e;

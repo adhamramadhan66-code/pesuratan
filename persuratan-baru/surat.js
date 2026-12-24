@@ -2,7 +2,7 @@
     'use strict';
     const { $, esc, tglIndo, api, toast, driveId } = App;
     const API = 'api/surat.php';
-    const id = parseInt(new URLSearchParams(location.search).get('id'), 10) || 0;
+    const kode = (new URLSearchParams(location.search).get('k') || '').replace(/[^a-f0-9]/gi, '');
     let r = null;
     let fileSiap = false;
 
@@ -14,9 +14,9 @@
         if (m) {
             const dasar = 'https://docs.google.com/' + m[1] + '/d/' + fid;
             const pdf = dasar + (m[1] === 'presentation' ? '/export/pdf' : '/export?format=pdf');
-            return { unduh: pdf, buka: 'api/pdf.php?id=' + r.id, pratinjau: dasar + '/preview' };
+            return { unduh: pdf, buka: 'api/pdf.php?k=' + r.kode, pratinjau: dasar + '/preview' };
         }
-        return { unduh: 'https://drive.google.com/uc?export=download&id=' + fid, buka: 'api/pdf.php?id=' + r.id, pratinjau: 'https://drive.google.com/file/d/' + fid + '/preview' };
+        return { unduh: 'https://drive.google.com/uc?export=download&id=' + fid, buka: 'api/pdf.php?k=' + r.kode, pratinjau: 'https://drive.google.com/file/d/' + fid + '/preview' };
     }
 
     const baris = (k, v) => '<tr><th scope="row">' + k + '</th><td>' + v + '</td></tr>';
@@ -24,7 +24,7 @@
     function tampil() {
         const judul = r.judul || r.perihal || 'Surat';
         const berlaku = +r.status_berlaku !== 0;
-        const t = r.link_drive ? tautan(r.link_drive) : { unduh: +r.ada_file ? App.unduhUrl(r) : '', buka: +r.ada_file ? 'api/arsip.php?aksi=file&id=' + r.id : '', pratinjau: +r.ada_file ? 'api/arsip.php?aksi=file&id=' + r.id : '' };
+        const t = r.link_drive ? tautan(r.link_drive) : { unduh: +r.ada_file ? App.unduhUrl(r) : '', buka: +r.ada_file ? 'api/arsip.php?aksi=file&k=' + r.kode : '', pratinjau: +r.ada_file ? 'api/arsip.php?aksi=file&k=' + r.kode : '' };
         document.title = judul + ' | Jaringan Dokumentasi TSU';
         $('dtJudul').textContent = judul;
         $('dtMateri').textContent = judul.toUpperCase();
@@ -50,7 +50,7 @@
             baris('Sumber', r.link_drive ? '<a href="' + esc(r.link_drive) + '" target="_blank" rel="noopener">Google Drive</a>' : 'Arsip lokal') +
             baris('Bahasa', 'Indonesia');
         $('dtInput').textContent = 'Tanggal surat ' + tglIndo(r.tanggal_surat);
-        $('dtUbah').href = 'upload_surat.html?ubah=' + r.id;
+        $('dtUbah').href = 'upload_surat.html?ubah=' + r.kode;
         $('dtHero').hidden = false; $('dtIsi').hidden = false; $('dtPesan').hidden = true;
         if (App.admin) { ['dtAdmin', 'dtUbah', 'dtHapus'].forEach((i) => { if ($(i)) $(i).hidden = false; }); }
         if (window.lucide) lucide.createIcons();
@@ -89,8 +89,8 @@
     });
 
     (async function mulai() {
-        if (!id) { $('dtPesan').textContent = 'Surat tidak ditemukan.'; return; }
-        try { r = (await api(API + '?aksi=detail&id=' + id)).surat; tampil(); terkait(); }
+        if (!kode) { $('dtPesan').textContent = 'Surat tidak ditemukan.'; return; }
+        try { r = (await api(API + '?aksi=detail&k=' + kode)).surat; tampil(); terkait(); }
         catch (e) { $('dtPesan').textContent = e.message; }
     })();
 })();

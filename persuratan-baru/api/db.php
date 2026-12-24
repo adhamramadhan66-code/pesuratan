@@ -193,6 +193,11 @@ SQL);
     if (!$pdo->query("SHOW COLUMNS FROM surat LIKE 'status_berlaku'")->fetch()) {
         $pdo->exec('ALTER TABLE surat ADD COLUMN status_berlaku TINYINT(1) NOT NULL DEFAULT 1');
     }
+    // Kode acak per surat untuk tautan publik (menggantikan nomor urut yang mudah ditebak)
+    if (!$pdo->query("SHOW COLUMNS FROM surat LIKE 'kode'")->fetch()) {
+        $pdo->exec('ALTER TABLE surat ADD COLUMN kode CHAR(16) NOT NULL DEFAULT \'\', ADD KEY idx_kode (kode)');
+    }
+    isi_kode_surat($pdo);
     // Kategori produk hukum (opsional, dipilih admin): peraturan-rektor, sop, dst. Kosong = surat biasa.
     if (!$pdo->query("SHOW COLUMNS FROM surat LIKE 'kategori'")->fetch()) {
         $pdo->exec('ALTER TABLE surat ADD COLUMN kategori VARCHAR(30) NOT NULL DEFAULT \'\'');
@@ -246,6 +251,15 @@ SQL);
 }
 
 /** Isi jenis surat & unit dari Panduan (hanya jika tabel masih kosong). */
+/** Beri kode acak (64 bit) pada surat yang belum punya. */
+function isi_kode_surat(PDO $pdo): void
+{
+    $ids = $pdo->query("SELECT id FROM surat WHERE kode = ''")->fetchAll(PDO::FETCH_COLUMN);
+    if (!$ids) return;
+    $u = $pdo->prepare('UPDATE surat SET kode = ? WHERE id = ?');
+    foreach ($ids as $i) $u->execute([bin2hex(random_bytes(8)), $i]);
+}
+
 function isi_data_master(PDO $pdo): void
 {
     $master = require __DIR__ . '/master.php';

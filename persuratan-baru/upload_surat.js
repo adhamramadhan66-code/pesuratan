@@ -97,9 +97,9 @@
 
     // Pilihan jenis dan kategori dimuat dulu, baru form ubah diisi (agar pilihan terpilih benar)
     isiJenis().then(async () => {
-        const idUbah = +new URLSearchParams(location.search).get('ubah');
+        const idUbah = (new URLSearchParams(location.search).get('ubah') || '').replace(/[^a-f0-9]/gi, '');
         if (idUbah) {
-            try { keModeUbah((await api(API + '?aksi=detail&id=' + idUbah)).surat); }
+            try { keModeUbah((await api(API + '?aksi=detail&k=' + idUbah)).surat); }
             catch (e) { toast(e.message, true); }
         }
     });

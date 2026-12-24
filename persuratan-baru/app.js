@@ -219,7 +219,7 @@
     // ---------- Kartu surat (dipakai halaman Data Surat dan "Surat terbaru" di dashboard) ----------
     // Keterangan (judul, nomor, dll.) di kiri supaya mudah dibaca; pratinjau kertas A4 utuh di kanan.
     // Kartu tidak punya tombol: klik kartu -> menu Buka / Ganti / Hapus. Hapus = menghapus seluruh kartu (surat).
-    const urlSurat = (r) => r.link_drive || (+r.ada_file && r.file_nama ? 'api/arsip.php?aksi=file&id=' + r.id : '');
+    const urlSurat = (r) => r.link_drive || (+r.ada_file && r.file_nama ? 'api/arsip.php?aksi=file&k=' + r.kode : '');
 
     function pratinjauA4(r) {
         const ikon = (teks) => '<span class="kartu-isi">' + IKON.file + '<small>' + teks + '</small></span>';
@@ -252,7 +252,7 @@
         ? '<span class="sr-st tidak">Tidak berlaku</span>' : '<span class="sr-st berlaku">Masih berlaku</span>');
     function buatKartu(r) {
         const judul = r.judul || r.perihal || r.nomor_surat;
-        return '<a class="sr" href="surat.html?id=' + encodeURIComponent(r.id) + '">' +
+        return '<a class="sr" href="surat.html?k=' + encodeURIComponent(r.kode) + '">' +
             '<span class="sr-meta">' + esc(r.jenis_nama || r.kategori_nama || 'Surat') + ' &middot; ' + esc(tglIndo(r.tanggal_surat)) + '</span>' +
             '<span class="sr-judul">' + esc(judul) + '</span>' + labelStatus(r) + '</a>';
     }
